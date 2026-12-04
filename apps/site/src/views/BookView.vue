@@ -96,7 +96,11 @@ const time = ref('')
 // Caroline uses on the pricelist and the admin turns into invoice lines.
 const serviceOptions = computed(() => [
   { value: '', label: t('book.servicePlaceholder') },
-  ...publicServices().map((s) => ({ value: s.description, label: s.description })),
+  // Wedding services first, as the homepage lists them; the catalogue order is
+  // the admin's invoice order and stays as it is there.
+  ...[...publicServices()]
+    .sort((a, b) => (a.category === 'Wedding' ? 0 : 1) - (b.category === 'Wedding' ? 0 : 1))
+    .map((s) => ({ value: s.description, label: s.description })),
 ])
 
 // Built once: the preview shows exactly the text the link carries.
@@ -118,6 +122,9 @@ const waHref = computed(() => whatsappLink(message.value))
 .book {
   max-width: 1160px;
   display: grid;
+  /* minmax(0, ...) or the single phone column grows to fit the form and
+     eats the right-hand gutter at 320px. */
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(32px, 5vw, 48px);
 }
 
@@ -330,5 +337,13 @@ const waHref = computed(() => whatsappLink(message.value))
   line-height: 1.55;
   color: var(--ink-soft);
   margin: 0;
+}
+
+/* Keep "Continue on WhatsApp" on one line on the narrowest phones. */
+@media (max-width: 360px) {
+  .book__go {
+    font-size: 15px;
+    padding-inline: 16px;
+  }
 }
 </style>

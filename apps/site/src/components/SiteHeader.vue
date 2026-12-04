@@ -433,7 +433,7 @@ onBeforeUnmount(() => {
   background: none;
 }
 .hdr__pin-logo img {
-  width: 92px;
+  width: 118px;
   height: auto;
 }
 

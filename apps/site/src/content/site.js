@@ -38,6 +38,14 @@ export const heroImages = [
   },
 ]
 
+/**
+ * A portrait of Caroline for the About page, 4:5, e.g. '/about/caroline.webp'
+ * in apps/site/public/. Leave null until there is one: the page then shows the
+ * wordmark on a quiet panel instead. Never use a portfolio photo here - those
+ * are clients, and beside "Hello, I'm Caroline" one would read as her.
+ */
+export const aboutImage = null
+
 // Only the things that read the same in both languages. Anything a visitor
 // reads as a sentence - the tagline, the intro, the about copy - lives in
 // src/i18n/messages.js instead, once per language.
@@ -141,10 +149,6 @@ export const portfolio = [
   {
     src: '/portfolio/editorial-waves.webp',
     alt: 'Warm honeyed makeup with a bronzed eye and a feathered neckline',
-  },
-  {
-    src: '/portfolio/bridal-ball-gown.webp',
-    alt: 'Soft bridal makeup with a beaded ball gown and a dewy skin finish',
   },
   {
     src: '/portfolio/traditional-sangjit.webp',

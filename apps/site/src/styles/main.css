@@ -1,50 +1,98 @@
 /* ---------------------------------------------------------------
    Design tokens
-   Editorial / minimal: a warm off-white ground, near-black ink, and
-   a single serif display face carrying all the personality.
+   Editorial, quiet and generous: a warm off-white ground, near-black
+   ink, one serif display face carrying the personality, and a lot of
+   air. Large confident headlines over calm 17px body; small text in
+   sentence case. Uppercase is kept for eyebrows only.
    --------------------------------------------------------------- */
 
+/* woff2 first (32 KB, preloaded in index.html); the TTF stays as a fallback
+   for anything that cannot read woff2. */
 @font-face {
   font-family: 'Roxborough CF';
-  src: url('/fonts/RoxboroughCF.ttf') format('truetype');
+  src:
+    url('/fonts/RoxboroughCF.woff2') format('woff2'),
+    url('/fonts/RoxboroughCF.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
+/* What headings show during the swap period. Georgia, nudged to roughly the
+   brand face's size, so headings do not visibly jump when the real face
+   arrives. (Cinzel used to fill this role; it is all-caps, so every heading
+   flashed in capitals and then reflowed.) */
+@font-face {
+  font-family: 'Roxborough Fallback';
+  src: local('Georgia');
+  size-adjust: 96%;
+  ascent-override: 92%;
+  descent-override: 24%;
+}
+
 :root {
+  /* colour */
   --paper: #faf8f5;
   --paper-alt: #f2eee8;
+  --surface: #ffffff;
   --ink: #1d1d1d;
+  --ink-hover: #3a3836;
   --ink-soft: #6b665e;
-  --ink-faint: #a09a90;
+  /* Was #a09a90, which is 2.63:1 on paper and fails WCAG AA for the eyebrows
+     and footnotes that use it. This is 5.0:1. */
+  --ink-faint: #716a62;
+  --accent: #7d6448;
   --rule: #e4dfd7;
-  --accent: #a98e6f;
+  --hairline: rgb(29 29 29 / 0.1);
+  --glass: rgb(250 248 245 / 0.78);
 
-  --display: 'Roxborough CF', 'Cinzel', Georgia, 'Times New Roman', serif;
+  /* type */
+  --display: 'Roxborough CF', 'Roxborough Fallback', Georgia, 'Times New Roman', serif;
   --body:
     'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  --measure: 62ch;
+  --step-hero: clamp(2.6rem, 6vw, 5rem);
+  --step-h1: clamp(2.4rem, 5vw, 4rem);
+  --step-h2: clamp(2rem, 4.2vw, 3.5rem);
+  --step-h3: clamp(1.3rem, 2vw, 1.65rem);
+  --step-lede: clamp(1.1rem, 1.45vw, 1.3rem);
+  --text-body: 17px;
+  --text-ui: 15px;
+  --text-small: 13px;
+
+  /* The site's small uppercase voice, now for eyebrows only. Everything else
+     that used to wear it (nav, buttons, footer, form labels) is sentence case
+     at --text-ui, which is calmer and roughly a third narrower - the
+     Indonesian labels especially. */
+  --micro: 12px;
+  --micro-track: 0.16em;
+
+  --measure: 60ch;
   --gutter: clamp(20px, 5vw, 64px);
-  --shell: 1440px;
+  --shell: 1280px;
+  --shell-wide: 1440px;
+  --section-y: clamp(72px, 11vw, 150px);
 
-  --step-hero: clamp(2.5rem, 6.5vw, 5rem);
-  --step-h2: clamp(1.6rem, 3.2vw, 2.5rem);
-  --step-h3: clamp(1.15rem, 1.8vw, 1.4rem);
+  /* shape and depth */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-pill: 980px;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 40px rgb(0 0 0 / 0.07);
 
-  /* The site has ONE small-text voice: uppercase, tracked, sans. It was
-     written five different ways (0.16 / 0.18 / 0.22 / 0.28 / 0.3em), which
-     is why the nav, the buttons and the footer never quite looked related.
-     Everything small uses these two now. */
-  --micro: 11.5px;
-  --micro-track: 0.2em;
+  /* motion */
+  --ease: cubic-bezier(0.28, 0.11, 0.32, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-1: 200ms;
+  --dur-2: 400ms;
+  --dur-3: 800ms;
 
   /* Form fields. Same values as apps/admin, so the enquiry form a client
-     fills in and the one Caroline works in read as the same product. */
+     fills in and the one Caroline works in read as the same product. The
+     booking page scopes a softer variant onto its own form only. */
   --field-bg: #fff;
   --field-border: #ddd8c6;
-  --field-radius: 8px;
+  --field-radius: var(--radius-sm);
   --btn-bg: #ece8db;
 }
 
@@ -56,6 +104,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* The header's nav row stays pinned; anchors and the skip link should land
+     below it, not under it. */
+  scroll-padding-top: 72px;
 }
 
 body {
@@ -63,9 +114,12 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--body);
-  font-size: 16px;
-  line-height: 1.65;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 img {
@@ -82,9 +136,16 @@ h2,
 h3 {
   font-family: var(--display);
   font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: 0.005em;
+  /* Roxborough ships one weight. Never let the browser fake a bold. */
+  font-synthesis: none;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
   margin: 0;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 /* Respect users who ask for less motion. */
@@ -95,6 +156,7 @@ h3 {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }
@@ -107,16 +169,25 @@ h3 {
   padding-inline: var(--gutter);
 }
 
+.shell--wide {
+  max-width: var(--shell-wide);
+}
+
 .section {
-  padding-block: clamp(56px, 9vw, 120px);
+  padding-block: var(--section-y);
+}
+
+.section--alt {
+  background: var(--paper-alt);
 }
 
 .eyebrow {
   font-size: var(--micro);
+  font-weight: 500;
   letter-spacing: var(--micro-track);
   text-transform: uppercase;
   color: var(--ink-faint);
-  margin: 0 0 18px;
+  margin: 0 0 16px;
 }
 
 /* The micro-label voice itself, for anything that is not an .eyebrow. */
@@ -129,65 +200,144 @@ h3 {
 .lede {
   max-width: var(--measure);
   color: var(--ink-soft);
-  font-size: clamp(1rem, 1.3vw, 1.075rem);
+  font-size: var(--step-lede);
+  line-height: 1.5;
+}
+
+/* A section's title block: big heading, one quiet line under it. */
+.sec-head {
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+.sec-head--center {
+  text-align: center;
+}
+.sec-head--center .lede {
+  margin-inline: auto;
+}
+.sec-head h2 {
+  font-size: var(--step-h2);
+}
+.sec-head .lede {
+  margin: 14px 0 0;
+}
+
+/* Title on the left, a quiet link on the right, sharing one baseline. */
+.sec-head--split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
 }
 
 /* ---------------- buttons ---------------- */
 
+/* Pills, in three weights: filled (the one thing to do), outline (an
+   alternative), and .link-more (a text link with a chevron, for everything
+   else). A section should carry at most one filled button. */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
   font-family: var(--body);
-  font-size: var(--micro);
-  font-weight: 600;
-  letter-spacing: var(--micro-track);
-  text-transform: uppercase;
-  padding: 14px 26px;
+  font-size: var(--text-ui);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  padding: 12px 24px;
   border: 1px solid var(--ink);
-  /* The same radius the form fields carry, deliberately: on the booking page a
-     field and the button under it sit in the same column, and two different
-     roundnesses there read as two different kit parts. */
-  border-radius: var(--field-radius);
+  border-radius: var(--radius-pill);
   background: var(--ink);
   color: var(--paper);
   text-decoration: none;
   cursor: pointer;
   transition:
-    background 0.25s ease,
-    color 0.25s ease;
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease);
 }
 
 .btn:hover {
-  background: transparent;
-  color: var(--ink);
+  background: var(--ink-hover);
+  border-color: var(--ink-hover);
 }
+
 
 .btn--ghost {
   background: transparent;
   color: var(--ink);
+  border-color: rgb(29 29 29 / 0.22);
 }
 
 .btn--ghost:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: transparent;
+  border-color: var(--ink);
+}
+
+.btn--light {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ink);
+}
+
+.btn--light:hover {
+  background: rgb(255 255 255 / 0.86);
+  border-color: transparent;
 }
 
 .btn--ondark {
-  border-color: rgba(255, 255, 255, 0.85);
+  border-color: rgb(255 255 255 / 0.5);
   background: transparent;
   color: #fff;
 }
 
 .btn--ondark:hover {
-  background: #fff;
-  color: var(--ink);
+  background: transparent;
+  border-color: #fff;
+}
+
+.btn--lg {
+  font-size: 17px;
+  padding: 14px 30px;
+  min-height: 50px;
+}
+
+/* "View full portfolio ›" - Apple's secondary action. */
+.link-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: var(--text-ui);
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+}
+.link-more::after {
+  content: '›';
+  font-size: 1.25em;
+  line-height: 1;
+  transform: translateY(-0.04em);
+  transition: transform var(--dur-1) var(--ease);
+}
+.link-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-more:hover::after {
+  transform: translate(2px, -0.04em);
+}
+.link-more--light {
+  color: #fff;
 }
 
 .btn:focus-visible,
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -203,4 +353,34 @@ button:focus-visible {
 }
 .skip-link:focus {
   left: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------------- scroll reveal ----------------
+   Driven by directives/reveal.js, which is the only thing that ever sets
+   data-reveal - so without JS everything is simply visible. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--rise, 24px), 0);
+  }
+}
+[data-reveal]:not(.is-revealed) {
+  opacity: 0;
+}
+[data-reveal].is-revealed {
+  animation: reveal 900ms var(--ease-out) var(--reveal-delay, 0ms) backwards;
+}
+@media (max-width: 720px) {
+  :root {
+    --rise: 16px;
+  }
 }

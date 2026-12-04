@@ -36,55 +36,79 @@ export const MESSAGES = {
     'header.closeMenu': 'Close menu',
 
     'hero.tagline': 'Bridal Makeup Artist',
+    'hero.cta': 'Check your date',
+    'hero.work': 'See the work',
 
     'soon.body':
       'A new site is on its way. In the meantime, message me directly for bookings and enquiries. I reply within 24 hours.',
     'soon.whatsapp': 'Message on WhatsApp',
 
-    'home.introHeading': 'Hello, I am {artist}',
+    'home.introHeading': 'Every bride, completely herself.',
     'home.intro':
-      'Hello, I am Caroline, a bridal makeup artist. My passion is not only the art of makeup, but making every bride feel completely herself on the day that matters most.',
+      'I\'m {artist}, a bridal makeup artist in Medan. Makeup is my craft, but the real work is helping every bride feel completely herself on the day that matters most.',
     'home.aboutCta': 'More about me',
-    'home.portfolio': 'Portfolio',
+    'home.portfolio': 'Recent work',
+    'home.portfolioSub': 'Weddings, ceremonies and the evenings around them.',
     'home.portfolioLoading': 'Loading the latest work…',
     'home.viewAll': 'View full portfolio',
     'home.follow': 'Follow me on Instagram',
     'home.services': 'Services',
-    'home.pricelist': 'Get our latest pricelist',
-    'home.ctaTitle': 'Ready to book?',
+    'home.servicesSub': 'For the bride, and the people beside her.',
+    'home.servicesNote':
+      'Every quote depends on your date, location and party size, so I send the pricelist on WhatsApp.',
+    'services.group.Wedding': 'For the wedding',
+    'services.group.Makeup': 'Family, guests and occasions',
+    'home.pricelist': 'Ask for the pricelist',
+    'home.ctaTitle': 'Have a date in mind?',
+    'home.ctaSub': 'Tell me about it. I reply within 24 hours.',
+    'steps.title': 'How booking works',
+    'steps.1.title': 'Send your details',
+    'steps.1.body':
+      'Pick a service, and a date if you have one. WhatsApp opens with your message ready.',
+    'steps.2.title': 'We talk it through',
+    'steps.2.body': 'Your dress, your venue, your light. I reply within 24 hours.',
+    'steps.3.title': 'Your day',
+    'steps.3.body':
+      'Nothing is booked until we\'ve agreed, so nothing on the day is a surprise.',
 
     'portfolio.title': 'Portfolio',
+    'portfolio.lede': 'Recent work, straight from Instagram.',
+    'portfolio.ledeFallback': 'A selection of recent work.',
     'portfolio.emptyBefore': 'Nothing to show yet. New work goes up on',
     'portfolio.emptyAfter': ' first.',
     'portfolio.loading': 'Loading more…',
-    'portfolio.caughtUp': 'You are all caught up.',
+    'portfolio.caughtUp': 'You\'re all caught up.',
 
     'about.eyebrow': 'About',
-    'about.title': 'Hello, I am {artist}',
-    // DRAFT - written to replace the "Replace this with your story" placeholder
+    'about.title': 'Hello, I\'m {artist}.',
+    'about.lead':
+      'Bridal makeup, to me, is less about a particular look than about a feeling.',
+    // DRAFT (about.lead, about.p1 and about.p2) - written to replace the "Replace this with your story" placeholder
     // that was about to go live. Deliberately claims no years of experience, no
     // certifications and no client numbers, because none of that is verified.
     // Caroline should rewrite these in her own words.
     'about.p1':
-      'Bridal makeup, to me, is less about a particular look than about a feeling. The brief is never really "natural" or "bold" - it is how you want to feel when you turn around and the people who love you see you for the first time.',
+      'The brief is never really "natural" or "bold". It\'s how you want to feel when you turn around and the people who love you see you for the first time.',
     'about.p2':
       'I work with brides in Medan and the surrounding region: the wedding day itself, and the engagement, prewedding and family portraits around it. Every booking starts with a conversation about your dress, your venue and your light, so that nothing on the day is a surprise.',
     'about.basedIn': 'Based in',
     'about.enquiries': 'Enquiries',
-    'about.book': 'Book Now',
+    'about.book': 'Check your date',
+    'about.portfolioCta': 'See the portfolio',
 
-    'book.title': 'Contact me',
+    'book.title': 'Let\'s talk about your day',
     'book.note':
-      'Prices, availability, or a date you already have in mind - it all comes to me on WhatsApp, and I reply within 24 hours.',
+      'Ask about prices, availability or a date you have in mind. I reply on WhatsApp within 24 hours.',
     'book.service': 'Service',
     'book.servicePlaceholder': 'Not sure yet',
     'book.date': 'Preferred date',
     'book.time': 'Preferred time',
     'book.submit': 'Continue on WhatsApp',
+    'book.preview': 'Preview your message',
     'book.footnote':
-      'Fill in what you know and leave the rest — WhatsApp opens with your details ready to send. Nothing is booked until we have talked it through, and I always reply within 24 hours.',
+      'Fill in what you know and leave the rest. WhatsApp opens with your message ready to send, and nothing is booked until we\'ve talked it through.',
 
-    'footer.rights': 'Copyright © {year} {name}, all rights reserved',
+    'footer.rights': '© {year} {name}. All rights reserved.',
 
     'notfound.eyebrow': '404',
     'notfound.title': "This page doesn't exist",
@@ -115,24 +139,44 @@ export const MESSAGES = {
 
     // Left in English on purpose - see the note at the top of this file.
     'hero.tagline': 'Bridal Makeup Artist',
+    'hero.cta': 'Cek tanggal Anda',
+    'hero.work': 'Lihat karya',
 
     'soon.body':
       'Situs baru sedang dalam perjalanan. Sementara itu, hubungi saya langsung untuk pemesanan dan pertanyaan. Saya membalas dalam 24 jam.',
     'soon.whatsapp': 'Kirim pesan di WhatsApp',
 
-    'home.introHeading': 'Halo, saya {artist}',
+    'home.introHeading': 'Setiap pengantin, seutuhnya dirinya.',
     'home.intro':
-      'Halo, saya Caroline, seorang makeup artist pengantin. Yang saya cintai bukan hanya seni merias, tetapi membuat setiap pengantin merasa menjadi dirinya sendiri seutuhnya di hari yang paling berarti.',
-    'home.aboutCta': 'Selengkapnya tentang saya',
-    'home.portfolio': 'Portofolio',
+      'Saya {artist}, makeup artist pengantin di Medan. Makeup adalah keahlian saya, tetapi tujuan sebenarnya adalah membuat setiap pengantin merasa menjadi dirinya sendiri seutuhnya di hari yang paling berarti.',
+    'home.aboutCta': 'Kenali saya lebih dekat',
+    'home.portfolio': 'Karya terbaru',
+    'home.portfolioSub': 'Pernikahan, upacara adat, dan acara di sekitarnya.',
     'home.portfolioLoading': 'Memuat karya terbaru…',
     'home.viewAll': 'Lihat portofolio lengkap',
     'home.follow': 'Ikuti saya di Instagram',
     'home.services': 'Layanan',
-    'home.pricelist': 'Lihat daftar harga terbaru',
-    'home.ctaTitle': 'Siap memesan tanggal Anda?',
+    'home.servicesSub': 'Untuk pengantin, dan orang-orang di sampingnya.',
+    'home.servicesNote':
+      'Harga menyesuaikan tanggal, lokasi, dan jumlah orang, jadi daftar harga saya kirim lewat WhatsApp.',
+    'services.group.Wedding': 'Untuk pernikahan',
+    'services.group.Makeup': 'Keluarga, tamu, dan acara lainnya',
+    'home.pricelist': 'Minta daftar harga',
+    'home.ctaTitle': 'Sudah punya tanggal?',
+    'home.ctaSub': 'Ceritakan pada saya. Saya membalas dalam 24 jam.',
+    'steps.title': 'Cara memesan',
+    'steps.1.title': 'Kirim detail Anda',
+    'steps.1.body':
+      'Pilih layanan, dan tanggal jika sudah ada. WhatsApp terbuka dengan pesan yang siap dikirim.',
+    'steps.2.title': 'Kita bicarakan bersama',
+    'steps.2.body': 'Gaun, lokasi, dan pencahayaan Anda. Saya membalas dalam 24 jam.',
+    'steps.3.title': 'Hari Anda',
+    'steps.3.body':
+      'Tidak ada yang dipesan sebelum kita sepakat, agar tidak ada kejutan di hari H.',
 
     'portfolio.title': 'Portofolio',
+    'portfolio.lede': 'Karya terbaru, langsung dari Instagram.',
+    'portfolio.ledeFallback': 'Pilihan karya terbaru.',
     'portfolio.emptyBefore':
       'Belum ada yang ditampilkan. Karya terbaru selalu tayang lebih dulu di',
     'portfolio.emptyAfter': '.',
@@ -140,28 +184,32 @@ export const MESSAGES = {
     'portfolio.caughtUp': 'Semua karya sudah ditampilkan.',
 
     'about.eyebrow': 'Tentang',
-    'about.title': 'Halo, saya {artist}',
+    'about.title': 'Halo, saya {artist}.',
+    'about.lead':
+      'Bagi saya, makeup pengantin bukan soal satu tampilan tertentu, melainkan soal perasaan.',
     'about.p1':
-      'Bagi saya, makeup pengantin bukan soal satu tampilan tertentu, melainkan soal perasaan. Permintaannya tidak pernah benar-benar "natural" atau "bold" - melainkan bagaimana Anda ingin merasa saat berbalik dan orang-orang terdekat melihat Anda untuk pertama kalinya.',
+      'Permintaannya tidak pernah benar-benar "natural" atau "bold", melainkan bagaimana Anda ingin merasa saat berbalik dan orang-orang terdekat melihat Anda untuk pertama kalinya.',
     'about.p2':
       'Saya melayani pengantin di Medan dan sekitarnya: untuk hari pernikahan itu sendiri, juga untuk engagement, prewedding, dan foto keluarga di sekitarnya. Setiap pemesanan dimulai dengan obrolan tentang gaun, lokasi, dan pencahayaan Anda, agar tidak ada kejutan di hari H.',
     'about.basedIn': 'Berlokasi di',
     'about.enquiries': 'Pertanyaan',
-    'about.book': 'Pesan Sekarang',
+    'about.book': 'Cek tanggal Anda',
+    'about.portfolioCta': 'Lihat portofolio',
 
-    'book.title': 'Hubungi Saya',
+    'book.title': 'Mari bicarakan hari Anda',
     'book.note':
-      'Harga, ketersediaan tanggal, atau tanggal yang sudah Anda rencanakan - semuanya bisa langsung ditanyakan lewat WhatsApp, dan saya membalas dalam 24 jam.',
+      'Tanyakan harga, ketersediaan, atau tanggal yang Anda rencanakan. Saya membalas lewat WhatsApp dalam 24 jam.',
     'book.service': 'Layanan',
     'book.servicePlaceholder': 'Belum yakin',
     'book.date': 'Tanggal yang diinginkan',
     'book.time': 'Jam yang diinginkan',
     'book.submit': 'Lanjutkan di WhatsApp',
+    'book.preview': 'Lihat pesan Anda',
     'book.footnote':
-      'Isi yang sudah Anda ketahui, sisanya boleh dikosongkan — WhatsApp akan terbuka dengan detail Anda siap dikirim. Belum ada yang dipesan sebelum kita membicarakannya, dan saya selalu membalas dalam 24 jam.',
+      'Isi yang Anda ketahui, sisanya boleh dikosongkan. WhatsApp akan terbuka dengan pesan siap dikirim, dan belum ada yang dipesan sebelum kita membicarakannya.',
 
     // Left in English on purpose - see the note at the top of this file.
-    'footer.rights': 'Copyright © {year} {name}, all rights reserved',
+    'footer.rights': '© {year} {name}. All rights reserved.',
 
     'notfound.eyebrow': '404',
     'notfound.title': 'Halaman ini tidak ditemukan',

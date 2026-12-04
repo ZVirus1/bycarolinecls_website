@@ -21,10 +21,15 @@
     />
     <link rel="canonical" href="https://bycarolinecls.com/" />
     <!-- seo:end -->
+    <!-- The brand face is preloaded: every heading on every page uses it. -->
+    <link rel="preload" href="/fonts/RoxboroughCF.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Inter only. Cinzel was here purely as a swap fallback for headings; it
+         is all-caps, so headings flashed in capitals before the brand face
+         arrived. main.css now falls back to a size-matched Georgia instead. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>

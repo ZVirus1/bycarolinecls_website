@@ -38,7 +38,7 @@ export const SEO = {
     home: {
       title: 'Bridal Makeup Artist in Medan | Bycarolinecls',
       description:
-        'Bridal makeup by Caroline in Medan, Indonesia - weddings, engagements and prewedding. See the latest work and enquire on WhatsApp.',
+        'Bridal makeup by Caroline in Medan, Indonesia: weddings, engagements and prewedding. See recent work and check your date on WhatsApp.',
     },
     portfolio: {
       title: 'Bridal Makeup Portfolio, Medan | Bycarolinecls',
@@ -48,7 +48,7 @@ export const SEO = {
     about: {
       title: 'About Caroline, Bridal Makeup Artist in Medan',
       description:
-        'Meet Caroline, a bridal makeup artist based in Medan, Indonesia - how she works, what she specialises in, and how to book a date.',
+        'Meet Caroline, a bridal makeup artist based in Medan, Indonesia. How she works, what she specialises in, and how to book a date.',
     },
     book: {
       title: 'Contact and Bookings | Bycarolinecls, Medan',
@@ -60,7 +60,7 @@ export const SEO = {
     home: {
       title: 'MUA Medan | Bridal Makeup Artist - Bycarolinecls',
       description:
-        'Jasa makeup pengantin oleh Caroline di Medan - wedding, engagement, dan prewedding. Lihat karya terbaru dan tanyakan harga lewat WhatsApp.',
+        'Jasa makeup pengantin oleh Caroline di Medan: wedding, engagement, dan prewedding. Lihat karya terbaru dan tanyakan harga lewat WhatsApp.',
     },
     portfolio: {
       title: 'Portofolio Makeup Pengantin Medan | Bycarolinecls',
@@ -70,7 +70,7 @@ export const SEO = {
     about: {
       title: 'Tentang Caroline, MUA Pengantin di Medan',
       description:
-        'Kenali Caroline, makeup artist pengantin di Medan, Indonesia - cara kerjanya, keahliannya, dan cara memesan tanggal Anda.',
+        'Kenali Caroline, makeup artist pengantin di Medan, Indonesia. Cara kerjanya, keahliannya, dan cara memesan tanggal Anda.',
     },
     book: {
       title: 'Hubungi dan Pesan Jadwal | MUA Medan - Bycarolinecls',

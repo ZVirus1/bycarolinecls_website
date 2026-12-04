@@ -1,6 +1,6 @@
 <template>
   <footer class="ftr">
-    <div class="shell ftr__inner">
+    <div class="shell shell--wide ftr__inner">
       <div>
         <p class="ftr__name">{{ business.name }}</p>
         <p class="ftr__meta">{{ t('hero.tagline') }} · {{ business.location }}</p>
@@ -26,7 +26,7 @@
       </nav>
     </div>
 
-    <p class="ftr__legal shell">{{ t('footer.rights', { year, name: business.name }) }}</p>
+    <p class="ftr__legal shell shell--wide">{{ t('footer.rights', { year, name: business.name }) }}</p>
   </footer>
 </template>
 
@@ -41,9 +41,9 @@ const year = new Date().getFullYear()
 
 <style scoped>
 .ftr {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--hairline);
   background: var(--paper-alt);
-  padding-block: clamp(40px, 6vw, 72px) 28px;
+  padding-block: clamp(48px, 6vw, 80px) 32px;
 }
 
 .ftr__inner {
@@ -56,19 +56,16 @@ const year = new Date().getFullYear()
 
 .ftr__name {
   font-family: var(--display);
-  font-size: 22px;
+  font-size: 26px;
   letter-spacing: 0.03em;
   margin: 0 0 8px;
 }
 
-/* Was 14px sentence-case sans - the one line on the page that belonged to no
-   type style at all. Now the same micro-label as the nav above it. */
+/* Sentence case, like the nav: the site's small text no longer shouts. */
 .ftr__meta {
   margin: 0;
   color: var(--ink-soft);
-  font-size: var(--micro);
-  letter-spacing: var(--micro-track);
-  text-transform: uppercase;
+  font-size: 14px;
 }
 
 /* Centre, not baseline. The social links are inline-flex around an svg, and
@@ -91,10 +88,9 @@ const year = new Date().getFullYear()
   align-items: center;
   min-height: 44px;
   text-decoration: none;
-  font-size: var(--micro);
-  letter-spacing: var(--micro-track);
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--ink-soft);
+  transition: color var(--dur-1) var(--ease);
 }
 .ftr__links a:hover {
   color: var(--ink);
@@ -121,11 +117,11 @@ const year = new Date().getFullYear()
   /* `auto` sides, not 0 - this element also carries .shell, whose
      margin-inline: auto is what centres the block itself. A margin shorthand
      with 0 sides silently overrides it and pins it flush left. */
-  margin: 56px auto 0;
+  margin: 48px auto 0;
   text-align: center;
   font-family: var(--display);
-  font-size: clamp(13px, 1.1vw, 15px);
-  letter-spacing: 0.03em;
-  color: var(--ink-soft);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
 }
 </style>

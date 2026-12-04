@@ -1,6 +1,6 @@
 <template>
-  <header class="hdr">
-    <div class="hdr__bar shell">
+  <header ref="hdr" class="hdr" :class="{ 'is-stuck': stuck, 'is-open': open }">
+    <div ref="bar" class="hdr__bar shell shell--wide">
       <ul class="hdr__social">
         <li v-for="s in socials" :key="s.label">
           <a :href="s.href" target="_blank" rel="noopener noreferrer" :aria-label="s.label">
@@ -28,15 +28,19 @@
         <router-link :to="lp('/book')" class="btn hdr__cta">{{ t('nav.contact') }}</router-link>
 
         <button
+          ref="burger"
           class="hdr__burger"
           :aria-expanded="String(open)"
           aria-controls="primary-nav"
-          @click="open = !open"
+          @click="toggle"
         >
           <span class="visually-hidden">{{
             open ? t('header.closeMenu') : t('header.openMenu')
           }}</span>
-          <span aria-hidden="true">{{ open ? '✕' : '☰' }}</span>
+          <!-- Two drawn bars rather than the ☰ / ✕ glyphs, which render
+               differently per platform (some Android builds show emoji).
+               They fold into an X when the menu is open. -->
+          <span class="hdr__burger-bars" aria-hidden="true"></span>
         </button>
       </div>
     </div>
@@ -44,7 +48,7 @@
     <nav id="primary-nav" class="hdr__nav" :class="{ 'is-open': open }" aria-label="Primary">
       <ul>
         <li v-for="item in nav" :key="item.to" :class="{ 'hdr__nav-cta': item.cta }">
-          <router-link :to="lp(item.to)" @click="open = false">{{
+          <router-link :to="lp(item.to)" :tabindex="item.cta && !stuck && !open ? -1 : null" @click="open = false">{{
             t(`nav.${item.key}`)
           }}</router-link>
         </li>
@@ -54,7 +58,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import SocialIcon from './SocialIcon.vue'
 import FlagIcon from './FlagIcon.vue'
@@ -70,12 +74,72 @@ watch(
   () => route.fullPath,
   () => (open.value = false),
 )
+
+const hdr = ref(null)
+const bar = ref(null)
+const burger = ref(null)
+
+async function toggle() {
+  open.value = !open.value
+  if (open.value) {
+    await nextTick()
+    hdr.value?.querySelector('#primary-nav a')?.focus()
+  }
+}
+
+function onKey(e) {
+  if (e.key === 'Escape' && open.value) {
+    open.value = false
+    burger.value?.focus()
+  }
+}
+
+/* The header is sticky. On desktop only the nav row should stay - the logo
+   bar scrolls away - which is a negative `top` equal to the bar's height.
+   That height changes with the breakpoints and the logo's clamp(), so it is
+   measured rather than hard-coded. `stuck` is what brings the compact Contact
+   pill into the pinned row, so the booking route never scrolls out of reach. */
+const stuck = ref(false)
+let ro = null
+let barH = 0
+function onScroll() {
+  stuck.value = window.scrollY > barH + 4
+}
+onMounted(() => {
+  ro = new ResizeObserver(([e]) => {
+    barH = e.borderBoxSize?.[0]?.blockSize ?? e.target.offsetHeight
+    hdr.value?.style.setProperty('--hdr-bar-h', `${barH}px`)
+    onScroll()
+  })
+  ro.observe(bar.value)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('keydown', onKey)
+})
+onBeforeUnmount(() => {
+  ro?.disconnect()
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('keydown', onKey)
+})
 </script>
 
 <style scoped>
+/* Frosted glass, Apple-style. Desktop: the bar scrolls away under a negative
+   top and the nav row stays pinned (see the script). Phones: the whole single
+   bar stays, in the 720px block. */
 .hdr {
-  border-bottom: 1px solid var(--rule);
-  background: var(--paper);
+  position: sticky;
+  top: calc(var(--hdr-bar-h, 0px) * -1);
+  z-index: 50;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hdr {
+    background: var(--paper);
+  }
 }
 
 .hdr__bar {
@@ -97,10 +161,10 @@ watch(
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  /* 14px is .btn's vertical padding, and both boxes inherit the same
-     line-height, so the pill and the Contact button end up the same height
-     without either one hard-coding a number the other has to chase. */
-  padding: 14px;
+  /* Same 44px floor as .btn, so the pill and the Contact button beside it
+     are the same height without either chasing the other's padding. */
+  min-height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--rule);
   /* A pill rather than the square this used to be. It is the one control in
      the header that is neither a word nor an icon, and the shape is what
@@ -171,21 +235,59 @@ watch(
 
 .hdr__burger {
   display: none;
+  position: relative;
   background: none;
   border: 0;
-  font-size: 20px;
   cursor: pointer;
   padding: 8px;
   color: var(--ink);
 }
 
+/* One span, two bars: ::before and ::after, 18x1.5px, 6px apart. Open, they
+   rotate into an X about the same centre. */
+.hdr__burger-bars,
+.hdr__burger-bars::before,
+.hdr__burger-bars::after {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 1.5px;
+  margin-left: -9px;
+  background: currentColor;
+  border-radius: 1px;
+}
+.hdr__burger-bars {
+  background: none;
+}
+.hdr__burger-bars::before,
+.hdr__burger-bars::after {
+  content: '';
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.hdr__burger-bars::before {
+  transform: translateY(-3.5px);
+}
+.hdr__burger-bars::after {
+  transform: translateY(3.5px);
+}
+.hdr.is-open .hdr__burger-bars::before {
+  transform: rotate(45deg);
+}
+.hdr.is-open .hdr__burger-bars::after {
+  transform: rotate(-45deg);
+}
+
 .hdr__nav ul {
+  position: relative;
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: clamp(20px, 3.5vw, 44px);
   list-style: none;
   margin: 0;
-  padding: 0 var(--gutter) 22px;
+  min-height: 52px;
+  padding: 0 var(--gutter);
 }
 
 /* An overlay extends the touch area without moving the underline, which is
@@ -197,28 +299,64 @@ watch(
   inset: -14px -8px;
 }
 
+/* Sentence case at the UI size, not the tracked capitals this used to share
+   with everything small. The underline grows out from the centre. */
 .hdr__nav a {
   position: relative;
   text-decoration: none;
-  font-size: var(--micro);
-  letter-spacing: var(--micro-track);
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
   color: var(--ink-soft);
   padding-bottom: 4px;
-  border-bottom: 1px solid transparent;
+  background: linear-gradient(currentColor 0 0) 50% 100% / 0 1px no-repeat;
   transition:
-    color 0.2s,
-    border-color 0.2s;
+    color var(--dur-1) var(--ease),
+    background-size var(--dur-2) var(--ease-out);
 }
 
 .hdr__nav a:hover,
-.hdr__nav a.router-link-active {
+.hdr__nav a.router-link-exact-active {
   color: var(--ink);
-  border-bottom-color: var(--ink);
+  background-size: 100% 1px;
 }
 
+/* Desktop: the Contact item is the compact pill at the right of the pinned
+   row. It only appears once the bar - and its own Contact button - has
+   scrolled away, so the two are never on screen together. */
 .hdr__nav-cta {
-  display: none;
+  position: absolute;
+  right: var(--gutter);
+  top: 50%;
+  translate: 0 -50%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-2) var(--ease),
+    visibility 0s linear var(--dur-2);
+}
+.hdr.is-stuck .hdr__nav-cta {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur-2) var(--ease);
+}
+.hdr__nav-cta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+}
+.hdr__nav-cta a:hover,
+.hdr__nav-cta a.router-link-exact-active {
+  color: var(--paper);
+  background: var(--ink-hover);
+}
+.hdr__nav-cta a::after {
+  inset: -6px -4px;
 }
 
 .visually-hidden {
@@ -242,10 +380,10 @@ watch(
     gap: 10px;
   }
   .hdr__lang {
-    padding: 14px 10px;
+    padding: 0 10px;
   }
   .hdr__cta {
-    padding: 14px 20px;
+    padding: 12px 20px;
     white-space: nowrap;
   }
 }
@@ -268,6 +406,14 @@ watch(
 }
 
 @media (max-width: 720px) {
+  /* The whole single bar stays put on phones: the burger has to stay in
+     reach. Lighter blur - mid-range Android pays for every pixel of it. */
+  .hdr {
+    top: 0;
+    background: rgb(250 248 245 / 0.88);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    backdrop-filter: saturate(180%) blur(12px);
+  }
   .hdr__bar {
     padding-block: 14px;
   }
@@ -303,8 +449,14 @@ watch(
   .hdr__nav {
     display: none;
   }
+  /* The open menu is a sheet under the pinned bar, scrolling on its own if a
+     short landscape phone cannot fit it. */
   .hdr__nav.is-open {
     display: block;
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    border-top: 1px solid var(--hairline);
+    animation: menu-in var(--dur-2) var(--ease-out);
   }
   .hdr__nav ul {
     flex-direction: column;
@@ -312,30 +464,55 @@ watch(
     /* Real padding rather than the desktop overlay: stacked 42px targets only
        20px apart would overlap each other. */
     gap: 0;
-    padding-bottom: 20px;
+    padding-block: 12px 28px;
   }
   .hdr__nav li {
     display: flex;
     justify-content: center;
   }
   .hdr__nav a {
-    padding: 15px 12px 11px;
+    padding: 12px 12px 10px;
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--ink);
+    background: none;
+  }
+  .hdr__nav a.router-link-exact-active {
+    color: var(--ink-faint);
   }
   .hdr__nav a::after {
     inset: 0;
   }
-  .hdr__nav-cta {
+  /* In the menu the Contact item is back in the flow, as a full pill. */
+  .hdr__nav-cta,
+  .hdr.is-stuck .hdr__nav-cta {
+    position: static;
+    translate: none;
+    opacity: 1;
+    visibility: visible;
     display: flex;
+    transition: none;
   }
-  /* The menu's Contact button is not a .btn - it is a nav link wearing a
-     border - so it needs the radius spelled out or it stays the one square
-     button on the site. */
   .hdr__nav-cta a {
-    border: 1px solid var(--ink);
-    border-radius: var(--field-radius);
-    color: var(--ink);
-    padding: 13px 26px;
-    margin-top: 8px;
+    font-family: var(--body);
+    font-size: 16px;
+    min-height: 48px;
+    padding: 0 32px;
+    margin-top: 16px;
+    color: var(--paper);
+    background: var(--ink);
+  }
+  .hdr__nav-cta a.router-link-exact-active {
+    color: var(--paper);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
   }
 }
 

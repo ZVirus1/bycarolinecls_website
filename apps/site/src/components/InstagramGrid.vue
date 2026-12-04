@@ -1,6 +1,15 @@
 <template>
-  <ul class="ig-grid">
-    <li v-for="(item, i) in items" :key="item.id">
+  <ul class="ig-grid" :class="{ 'ig-grid--rail': rail }">
+    <!-- Placeholder tiles while the first page is in flight, at the same 4:5
+         as the real ones, so the section has its final height from the start
+         and nothing below it jumps when the photos arrive. -->
+    <template v-if="!items.length">
+      <li v-for="n in placeholders" :key="`ph${n}`" aria-hidden="true">
+        <span class="ig-tile ig-tile--ph"></span>
+      </li>
+    </template>
+
+    <li v-for="(item, i) in items" :key="item.id" v-reveal="i >= eager && (i % 5) * 60">
       <!-- A post tile is a link out to Instagram; a bundled fallback image is
            not a post, so it renders as a plain figure with no dead link. -->
       <component
@@ -23,6 +32,9 @@
           :fetchpriority="i < eager ? 'high' : 'auto'"
           decoding="async"
           referrerpolicy="no-referrer"
+          :class="{ 'is-loaded': i < eager }"
+          @load="loaded"
+          @vue:mounted="checkCached"
         />
 
         <span v-if="item.type === 'carousel'" class="ig-badge" aria-hidden="true">
@@ -36,6 +48,15 @@
           <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg>
         </span>
 
+        <!-- Says where a click goes: out to the post on Instagram. -->
+        <span v-if="item.permalink" class="ig-out" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4.2" />
+            <circle cx="17.3" cy="6.7" r="0.6" />
+          </svg>
+        </span>
+
         <span v-if="item.permalink" class="visually-hidden">View this post on Instagram</span>
       </component>
     </li>
@@ -47,7 +68,20 @@ defineProps({
   items: { type: Array, required: true },
   // How many leading tiles load eagerly - roughly one row.
   eager: { type: Number, default: 4 },
+  // Empty tiles to show while `items` is still empty.
+  placeholders: { type: Number, default: 0 },
+  // On phones, one swipeable row instead of a tall two-column grid.
+  rail: { type: Boolean, default: false },
 })
+
+// Lazy tiles fade in once decoded instead of painting top-to-bottom. The first
+// row is marked loaded up front (it is the LCP candidate and must not wait),
+// and a tile whose image was already cached - so `load` may have fired before
+// Vue attached the listener - is caught on mount.
+const loaded = (e) => e.target.classList.add('is-loaded')
+const checkCached = ({ el }) => {
+  if (el.complete && el.naturalWidth) el.classList.add('is-loaded')
+}
 </script>
 
 <style scoped>
@@ -55,7 +89,7 @@ defineProps({
    and ten tiles only divide evenly into some of these column counts. */
 .ig-grid {
   --ig-cols: 5;
-  --ig-gap: 14px;
+  --ig-gap: 12px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -85,7 +119,30 @@ defineProps({
 @media (max-width: 620px) {
   .ig-grid {
     --ig-cols: 2;
-    --ig-gap: 10px;
+    --ig-gap: 8px;
+  }
+
+  /* The home page's taster: one row you swipe, with the next tile peeking in
+     so it is obvious there is more. Saves ~1,600px of scrolling past ten
+     tiles in two columns. Bleeds to the screen edges, then snaps back to the
+     gutter. */
+  .ig-grid--rail {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .ig-grid--rail::-webkit-scrollbar {
+    display: none;
+  }
+  .ig-grid--rail > li {
+    flex: 0 0 72vw;
+    scroll-snap-align: start;
   }
 }
 
@@ -93,7 +150,22 @@ defineProps({
   position: relative;
   display: block;
   overflow: hidden;
+  border-radius: var(--radius-md);
   background: var(--paper-alt);
+  /* Safari drops the rounded clip while a child is transforming without
+     this. */
+  isolation: isolate;
+}
+
+.ig-tile--ph {
+  aspect-ratio: 4 / 5;
+  background: linear-gradient(180deg, var(--paper-alt), #ebe6de);
+}
+
+@media (max-width: 620px) {
+  .ig-tile {
+    border-radius: 10px;
+  }
 }
 
 /* 4:5, the shape the rest of the site is built on. Instagram serves a mix of
@@ -103,14 +175,53 @@ defineProps({
   aspect-ratio: 4 / 5;
   object-fit: cover;
   transition:
-    transform 0.5s ease,
-    opacity 0.3s ease;
+    transform 0.9s var(--ease-out),
+    opacity 0.6s var(--ease-out);
 }
 
+/* Only once JS is running (the directive marks those tiles), so without it
+   nothing is ever left at zero opacity. */
+[data-reveal] .ig-tile img:not(.is-loaded) {
+  opacity: 0;
+}
+
+/* No dimming: it greys the photograph, which works against the work. */
 .ig-tile.is-link:hover img,
 .ig-tile.is-link:focus-visible img {
-  transform: scale(1.035);
-  opacity: 0.9;
+  transform: scale(1.04);
+}
+
+.ig-out {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.85);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--dur-2) var(--ease),
+    transform var(--dur-2) var(--ease-out);
+  pointer-events: none;
+}
+.ig-out svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.ig-tile.is-link:hover .ig-out,
+.ig-tile.is-link:focus-visible .ig-out {
+  opacity: 1;
+  transform: none;
 }
 
 .ig-tile.is-link:focus-visible {

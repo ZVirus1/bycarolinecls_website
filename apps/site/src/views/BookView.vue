@@ -47,7 +47,11 @@
           <p class="book__bubble">{{ message }}</p>
         </details>
 
-        <p class="book__note">{{ t('book.footnote') }}</p>
+        <!-- No footnote under the card. 'book.footnote' said again what the
+             steps beside it already say ("WhatsApp opens with your message
+             ready" is step 1, "nothing is booked until we've talked" is step
+             3), so the page said both twice. The steps carry them once; the
+             key stays in messages.js for now and is unused. -->
       </form>
 
       <!-- Below the card on mobile: the form is what people came for, so it
@@ -157,8 +161,13 @@ const waHref = computed(() => whatsappLink(message.value))
 
 /* The softer field variant lives here and only here; main.css keeps the
    admin-matching defaults for everything else. 16px text so iOS Safari does
-   not zoom into a field on focus. */
+   not zoom into a field on focus. --fp-font/--fp-ls: the shared controls
+   fall back to the display serif for values, placeholders and options, which
+   under Inter labels read as a second form kit; this card sets them in the
+   body face instead (the admin does the same through the same hooks). */
 .book__form {
+  --fp-font: var(--body);
+  --fp-ls: 0;
   --fp-h: 52px;
   --fp-fs: 16px;
   --fp-pad: 13px 16px;
@@ -273,15 +282,11 @@ const waHref = computed(() => whatsappLink(message.value))
   }
 }
 
-.book__note {
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--ink-faint);
-  margin: 14px 0 0;
-}
-
 /* ---------- how booking works ---------- */
 
+/* The compact cousin of the homepage's steps: the same type families (display
+   serif numerals in --ink-faint, display serif titles, ink-soft body), scaled
+   down to sit as a list beside or under the form. */
 .book__steps .eyebrow {
   margin-bottom: 8px;
 }
@@ -290,14 +295,14 @@ const waHref = computed(() => whatsappLink(message.value))
   list-style: none;
   margin: 0;
   padding: 0;
-  max-width: 440px;
+  max-width: 460px;
 }
 
 .step {
   display: grid;
-  grid-template-columns: 36px 1fr;
-  gap: 14px;
-  padding: 18px 0;
+  grid-template-columns: 48px 1fr;
+  gap: 16px;
+  padding: 22px 0;
   border-top: 1px solid var(--hairline);
 }
 
@@ -307,23 +312,22 @@ const waHref = computed(() => whatsappLink(message.value))
 
 .step__num {
   font-family: var(--display);
-  font-size: 30px;
-  line-height: 1;
-  color: var(--accent);
+  font-size: clamp(2.2rem, 3vw, 2.6rem);
+  line-height: 0.9;
+  color: var(--ink-faint);
 }
 
 .step__title {
-  font-family: var(--body);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
-  margin: 2px 0 4px;
+  font-family: var(--display);
+  font-size: clamp(1.2rem, 1.6vw, 1.35rem);
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 2px 0 6px;
 }
 
 .step__body {
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--ink-soft);
   margin: 0;
 }

@@ -1,20 +1,21 @@
 <template>
   <section class="section about">
     <div class="shell">
-      <div class="about__hero">
-        <!-- Her portrait once there is one. Until then a quiet panel with the
-             wordmark - never a portfolio photo: those are clients, and beside
-             "Hello, I'm Caroline" one would read as her. -->
-        <figure class="about__media" :class="{ 'about__media--brand': !aboutImage }" v-reveal>
+      <div class="about__hero" :class="{ 'about__hero--solo': !aboutImage }">
+        <!-- Her portrait once there is one. Until then no panel at all, on any
+             viewport: a beige 4:5 box holding only the wordmark read as an
+             image that failed to load, and was the third wordmark in view.
+             Never a portfolio photo in its place either: those are clients,
+             and beside "Hello, I'm Caroline" one would read as her. Without
+             the photo the page is a single editorial column instead. -->
+        <figure v-if="aboutImage" class="about__media" v-reveal>
           <img
-            v-if="aboutImage"
             :src="aboutImage"
             alt="Caroline, bridal makeup artist"
             width="900"
             height="1125"
             fetchpriority="high"
           />
-          <img v-else :src="logo" alt="" class="about__mark" width="756" height="325" />
         </figure>
 
         <div class="about__text">
@@ -35,9 +36,12 @@
         </div>
       </div>
 
-      <!-- The page's contact points, as a strip of cards closing the page
-           rather than a sidebar competing with the copy. Still a description
-           list: each card is one dt/dd pair. -->
+      <!-- The page's contact points, closing the page rather than a sidebar
+           competing with the copy. Still a description list: each card is one
+           dt/dd pair. The wrapper is a size container: wide (the two-column
+           layout on desktop) they are a strip of three cards; narrow (a phone,
+           or the single text column) one grouped card of rows. -->
+      <div class="contact-wrap" :class="{ 'contact-wrap--solo': !aboutImage }">
       <dl class="contact">
         <div class="contact__card" v-reveal>
           <dt>{{ t('about.basedIn') }}</dt>
@@ -54,13 +58,13 @@
           </dd>
         </div>
       </dl>
+      </div>
     </div>
   </section>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import logo from '../assets/logo.svg'
 import { aboutImage, business, socials } from '../content/site.js'
 import { useI18n } from '../i18n/index.js'
 import { whatsappLink, enquiryMessage } from '../lib/whatsapp.js'
@@ -76,6 +80,7 @@ const waHref = computed(() => whatsappLink(enquiryMessage({ locale: locale.value
   padding-top: clamp(40px, 6vw, 96px);
 }
 
+/* ---- with a portrait: photo beside the copy ---- */
 .about__hero {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -96,17 +101,6 @@ const waHref = computed(() => whatsappLink(enquiryMessage({ locale: locale.value
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.about__media--brand {
-  display: grid;
-  place-items: center;
-}
-
-.about__media--brand .about__mark {
-  width: 55%;
-  height: auto;
-  object-fit: contain;
 }
 
 .about__title {
@@ -138,12 +132,61 @@ const waHref = computed(() => whatsappLink(enquiryMessage({ locale: locale.value
   margin-top: 32px;
 }
 
-/* ---- contact strip ---- */
+/* ---- without one: a single editorial column ----
+   Centred on the page, text set left, as an article would be. The type does
+   the work the photo would have: the headline at hero size and the lead a
+   step up, so at 1440 the column reads as a composed page, not a gap. */
+.about__hero--solo {
+  display: block;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.about__hero--solo .about__title {
+  font-size: var(--step-hero);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+
+.about__hero--solo .about__lead {
+  font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+  line-height: 1.28;
+  max-width: 26ch;
+  margin-bottom: clamp(28px, 3vw, 40px);
+}
+
+.about__hero--solo .about__para {
+  font-size: clamp(var(--text-body), 1.3vw, 18px);
+  line-height: 1.65;
+}
+
+.about__hero--solo .about__ctas {
+  margin-top: clamp(32px, 3.5vw, 44px);
+}
+
+/* ---- contact points ---- */
+.contact-wrap {
+  container-type: inline-size;
+  margin-top: clamp(64px, 9vw, 128px);
+}
+
+/* Under the single column: the same width, opened by a hairline so the
+   cards read as the page's close rather than a second section. */
+.contact-wrap--solo {
+  max-width: 760px;
+  margin-inline: auto;
+  margin-top: clamp(56px, 7vw, 96px);
+  padding-top: clamp(40px, 5vw, 64px);
+  border-top: 1px solid var(--hairline);
+}
+
 .contact {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin: clamp(64px, 9vw, 128px) 0 0;
+  margin: 0;
 }
 
 .contact__card {
@@ -197,19 +240,9 @@ const waHref = computed(() => whatsappLink(enquiryMessage({ locale: locale.value
   transform: translateX(2px);
 }
 
-@media (max-width: 860px) {
-  .about__hero {
-    grid-template-columns: 1fr;
-  }
-
-  /* While there is no portrait the panel is only a brand moment, and on a
-     phone it would land directly under the same wordmark in the header -
-     the logo twice in a row, with the headline pushed below the fold. So it
-     steps aside until there is a real photo; a portrait keeps its 4:5. */
-  .about__media--brand {
-    display: none;
-  }
-
+/* Narrow: one grouped card of rows, as in a settings list, rather than three
+   floating boxes. */
+@container (max-width: 820px) {
   .contact {
     grid-template-columns: 1fr;
     gap: 0;
@@ -218,8 +251,6 @@ const waHref = computed(() => whatsappLink(enquiryMessage({ locale: locale.value
     box-shadow: var(--shadow-card);
   }
 
-  /* One grouped card of rows, as in a settings list, rather than three
-     floating boxes. */
   .contact__card {
     display: flex;
     align-items: center;
@@ -245,6 +276,27 @@ const waHref = computed(() => whatsappLink(enquiryMessage({ locale: locale.value
     font-size: var(--text-ui);
     font-weight: 500;
     text-align: right;
+  }
+}
+
+/* In the wider single column the rows get a little more room and keep the
+   display face for the values, so the close still sounds like the page. */
+@container (min-width: 560px) and (max-width: 820px) {
+  .contact__card {
+    padding: 20px 28px;
+    min-height: 72px;
+  }
+
+  .contact dd {
+    font-family: var(--display);
+    font-size: 1.25rem;
+    font-weight: 400;
+  }
+}
+
+@media (max-width: 860px) {
+  .about__hero {
+    grid-template-columns: 1fr;
   }
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <ul class="ig-grid" :class="{ 'ig-grid--rail': rail }">
+  <ul class="ig-grid" :class="{ 'ig-grid--rail': rail, 'ig-grid--full-rows': fullRows }">
     <!-- Placeholder tiles while the first page is in flight, at the same 4:5
          as the real ones, so the section has its final height from the start
          and nothing below it jumps when the photos arrive. -->
@@ -72,6 +72,9 @@ defineProps({
   placeholders: { type: Number, default: 0 },
   // On phones, one swipeable row instead of a tall two-column grid.
   rail: { type: Boolean, default: false },
+  // A fixed taster (the home page's ten): drop the tiles that would sit in a
+  // part-filled last row at the 4- and 3-column widths.
+  fullRows: { type: Boolean, default: false },
 })
 
 // Lazy tiles fade in once decoded instead of painting top-to-bottom. The first
@@ -85,14 +88,16 @@ const checkCached = ({ el }) => {
 </script>
 
 <style scoped>
-/* Flex, not grid: a grid leaves a partial last row hanging off the left edge,
-   and ten tiles only divide evenly into some of these column counts. */
+/* Rows fill from the left, the way a feed reads. A centred part-filled last
+   row looked like a mistake, and on the portfolio it jumped sideways each
+   time another page of posts arrived. The home taster avoids a part-filled
+   row altogether with `fullRows`. */
 .ig-grid {
   --ig-cols: 5;
   --ig-gap: 12px;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--ig-gap);
   list-style: none;
   margin: 0;
@@ -113,6 +118,18 @@ const checkCached = ({ el }) => {
 @media (max-width: 900px) {
   .ig-grid {
     --ig-cols: 3;
+  }
+}
+
+/* 10 tiles: two full rows of five, then 8 at four columns, 9 at three. */
+@media (max-width: 1180px) and (min-width: 901px) {
+  .ig-grid--full-rows > li:nth-child(n + 9) {
+    display: none;
+  }
+}
+@media (max-width: 900px) and (min-width: 621px) {
+  .ig-grid--full-rows > li:nth-child(n + 10) {
+    display: none;
   }
 }
 

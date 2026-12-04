@@ -125,19 +125,15 @@ const year = new Date().getFullYear()
   margin-inline: -13px;
 }
 
-/* Centred and set large: it is the last thing on every page, and the business
-   name is what should be left in mind. Set entirely in the display face - it
-   used to be sans with the name in serif mid-sentence, which read as a
-   mistake rather than emphasis. */
+/* Small sans, Apple-quiet: the business name above it, in the display face,
+   is what should be left in mind - not the legal line. */
 .ftr__legal {
   /* `auto` sides, not 0 - this element also carries .shell, whose
      margin-inline: auto is what centres the block itself. A margin shorthand
      with 0 sides silently overrides it and pins it flush left. */
   margin: 48px auto 0;
   text-align: center;
-  font-family: var(--display);
-  font-size: 14px;
-  letter-spacing: 0.02em;
+  font-size: 12px;
   color: var(--ink-faint);
 }
 </style>

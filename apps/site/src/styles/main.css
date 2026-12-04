@@ -161,6 +161,14 @@ p {
   }
 }
 
+/* The mobile menu is a full-height sheet; SiteHeader adds this to <html>
+   while it is open so the page behind does not scroll. */
+/* <html> only: hiding overflow on <body> too makes body its own scroll
+   container, which un-sticks the header mid-page. */
+html.menu-open {
+  overflow: hidden;
+}
+
 /* ---------------- layout primitives ---------------- */
 
 .shell {

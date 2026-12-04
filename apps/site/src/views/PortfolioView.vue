@@ -62,11 +62,14 @@
       </div>
     </div>
   </section>
+
+  <CtaBand />
 </template>
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import InstagramGrid from '../components/InstagramGrid.vue'
+import CtaBand from '../components/CtaBand.vue'
 import SocialIcon from '../components/SocialIcon.vue'
 import { instagramUrl } from '../content/site.js'
 import { useInstagramFeed } from '../lib/instagram.js'

@@ -1,7 +1,9 @@
 <template>
-  <!-- Banner: three portraits, the mark and headline over the middle one.
-       The outer two are clean - only the centre carries a scrim, and only
-       because white type has to stay legible over a photograph. -->
+  <!-- Banner: three portraits, the headline across the foot of the middle one.
+       No wordmark here: the header directly above already carries it, and a
+       second copy only covered the face. The outer two panels are clean; the
+       centre has a scrim over its lower half only, so the makeup is shown at
+       full colour and only the type's backdrop is darkened. -->
   <section class="hero">
     <figure
       v-for="(shot, i) in heroImages"
@@ -18,9 +20,6 @@
       />
 
       <figcaption v-if="i === 1" class="hero__overlay">
-        <!-- The mark is black artwork on transparency, so invert paints it
-             white without shipping a second copy that can drift. -->
-        <img :src="logo" alt="" class="hero__mark" width="756" height="325" />
         <h1 class="hero__title">{{ t('hero.tagline') }}</h1>
         <p class="hero__meta">{{ business.location }}</p>
         <div class="hero__actions">
@@ -60,6 +59,7 @@
       <!-- Placeholder tiles hold the section's height while the first page
            is in flight; the message only shows if the feed came back empty. -->
       <InstagramGrid
+        full-rows
         v-if="featured.length || !done"
         :items="featured"
         :placeholders="10"
@@ -130,20 +130,13 @@
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="cta">
-    <div v-reveal class="shell cta__inner">
-      <h2 class="cta__title">{{ t('home.ctaTitle') }}</h2>
-      <p class="cta__sub">{{ t('home.ctaSub') }}</p>
-      <router-link :to="lp('/book')" class="btn btn--light btn--lg">{{ t('hero.cta') }}</router-link>
-    </div>
-  </section>
+  <CtaBand />
 </template>
 
 <script setup>
 import { computed, onMounted } from 'vue'
 import InstagramGrid from '../components/InstagramGrid.vue'
-import logo from '../assets/logo.svg'
+import CtaBand from '../components/CtaBand.vue'
 import { business, heroImages, instagramUrl } from '../content/site.js'
 import { publicServices } from '@bycarolinecls/shared/services'
 import { useInstagramFeed } from '../lib/instagram.js'
@@ -213,14 +206,16 @@ const groupLabel = (cat) => {
 
 .hero__panel {
   position: relative;
-  height: min(88svh, 900px);
+  /* The first screen, less the two-row desktop header (~186px at 1440), so
+     the headline and its buttons sit above the fold on a 900px-tall laptop. */
+  height: clamp(520px, calc(100svh - 186px), 900px);
   margin: 0;
   overflow: hidden;
   background: var(--paper-alt);
 }
 
-/* Direct child only. Without the combinator this also matches the mark inside
-   the overlay and stretches it to fill the panel, cropping the wordmark. */
+/* Direct child only, so nothing else inside the figure can pick up the
+   fill-and-crop rule. */
 .hero__panel > img {
   width: 100%;
   height: 100%;
@@ -228,20 +223,20 @@ const groupLabel = (cat) => {
   object-position: 50% 22%;
 }
 
-/* Only the centre panel. It does dim that photograph, which is the cost of
-   putting white type over a face - so the other two stay completely clean and
-   the work still gets shown undimmed either side of it. */
+/* Only the centre panel, and only its lower half: clear down to 45% so the
+   face and the makeup keep their real colour, then deepening to the bottom
+   edge where the type sits. The other two panels stay completely clean. */
 .hero__panel.is-centre::after {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.5) 0%,
-    rgba(0, 0, 0, 0.42) 34%,
-    rgba(0, 0, 0, 0.42) 66%,
-    rgba(0, 0, 0, 0.56) 100%
+    rgba(0, 0, 0, 0) 45%,
+    rgba(0, 0, 0, 0.22) 64%,
+    rgba(0, 0, 0, 0.62) 100%
   );
+  pointer-events: none;
 }
 
 .hero__overlay {
@@ -251,27 +246,25 @@ const groupLabel = (cat) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: var(--gutter);
+  justify-content: flex-end;
+  gap: 10px;
+  /* Narrower side padding than the page gutter: at 1440 the panel is only
+     about 476px wide and the headline needs most of it. */
+  padding: var(--gutter) clamp(16px, 2.2vw, 40px) clamp(32px, 7vh, 80px);
   text-align: center;
 }
 
-.hero__mark {
-  width: clamp(150px, 15vw, 230px);
-  height: auto;
-  /* Black-on-transparent artwork; invert paints it white and keeps the alpha,
-     so there is no second file to keep in step with the header's. */
-  filter: invert(1) drop-shadow(0 1px 12px rgba(0, 0, 0, 0.45));
-}
-
-/* The display face, white only because it sits over a photograph. */
+/* The page's largest type, so the banner outranks the intro heading below
+   it. Sized to the one-third panel (about 476px at 1440): "Bridal Makeup
+   Artist" breaks onto two balanced lines rather than overflowing. */
 .hero__title {
-  font-size: clamp(2rem, 3.4vw, 3.2rem);
-  line-height: 1.08;
+  font-size: clamp(2.4rem, 4.6vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
   color: #fff;
   margin: 0;
-  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.35);
 }
 
 .hero__meta {
@@ -279,7 +272,7 @@ const groupLabel = (cat) => {
   letter-spacing: var(--micro-track);
   text-transform: uppercase;
   text-indent: var(--micro-track);
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.88);
   margin: 0;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
 }
@@ -289,8 +282,8 @@ const groupLabel = (cat) => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 24px;
-  margin-top: 14px;
+  gap: 4px 24px;
+  margin-top: 10px;
 }
 
 .hero__actions .link-more {
@@ -306,23 +299,19 @@ const groupLabel = (cat) => {
     translate: 0 16px;
   }
 }
-.hero__mark,
 .hero__title,
 .hero__meta,
 .hero__actions {
   animation: hero-in 1100ms var(--ease-out) backwards;
 }
-.hero__mark {
-  animation-delay: 100ms;
-}
 .hero__title {
-  animation-delay: 220ms;
+  animation-delay: 120ms;
 }
 .hero__meta {
-  animation-delay: 340ms;
+  animation-delay: 260ms;
 }
 .hero__actions {
-  animation-delay: 460ms;
+  animation-delay: 400ms;
 }
 
 /* Scroll drift as the banner leaves the viewport. Scroll-driven animations
@@ -369,10 +358,40 @@ const groupLabel = (cat) => {
     display: none;
   }
 
+  /* Height is set directly rather than through aspect-ratio + max-height:
+     that pair let the height cap feed back into the width and left a blank
+     strip beside the photo on an upright iPad. Now the panel is always full
+     width and the photo crops (object-fit) to whatever height it gets. */
   .hero__panel.is-centre {
-    height: auto;
-    aspect-ratio: 4 / 5;
-    max-height: 82svh;
+    width: 100%;
+    aspect-ratio: auto;
+    height: min(125vw, 82svh);
+  }
+
+  /* Full width now, so the headline can be larger than in the one-third
+     desktop panel. */
+  .hero__title {
+    font-size: clamp(2.3rem, 10.5vw, 4.6rem);
+  }
+}
+
+@media (max-width: 560px) {
+  /* On a phone the text block takes a larger share of the frame, so the
+     photo gets a little more height (the face stays clear above the type)
+     and the scrim starts slightly higher to sit behind all of it. */
+  .hero__panel.is-centre {
+    height: min(140vw, 82svh);
+  }
+  .hero__panel.is-centre::after {
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0) 40%,
+      rgba(0, 0, 0, 0.24) 60%,
+      rgba(0, 0, 0, 0.62) 100%
+    );
+  }
+  .hero__actions {
+    gap: 0 20px;
   }
 }
 
@@ -418,6 +437,10 @@ const groupLabel = (cat) => {
   gap: clamp(16px, 2.4vw, 32px);
   max-width: 1080px;
   margin-inline: auto;
+  /* The categories hold different numbers of services; top-aligned cards
+     simply end at different heights instead of the shorter one trailing a
+     band of empty white. */
+  align-items: start;
 }
 
 .svc-card {
@@ -483,6 +506,12 @@ const groupLabel = (cat) => {
     grid-template-columns: 1fr;
     max-width: 520px;
   }
+  /* Stacked, two 5:4 photographs alone ran past a full phone screen; a
+     letterbox crop keeps the picture and gives the list the space. */
+  .svc-card__img {
+    aspect-ratio: 16 / 9;
+    object-position: 50% 30%;
+  }
 }
 
 /* ---------------- how booking works ---------------- */
@@ -521,35 +550,32 @@ const groupLabel = (cat) => {
 }
 
 @media (max-width: 760px) {
+  /* One column on a phone: the numeral moves beside the title instead of
+     standing on its own line above it, which keeps the sequence readable
+     at roughly half the height. */
   .steps__list {
     grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    column-gap: 10px;
+    align-items: baseline;
+    padding-top: 18px;
+  }
+  /* Row 1 only, so it shares the title's baseline; the body drops into
+     column 2 underneath. */
+  .step__num {
+    font-size: 40px;
+    margin-bottom: 0;
+  }
+  .step__title {
+    margin-bottom: 6px;
+  }
+  .step__body {
+    grid-column: 2;
   }
 }
 
-/* ---------------- CTA ---------------- */
-
-.cta {
-  background: var(--ink);
-  color: #fff;
-  text-align: center;
-  padding-block: clamp(96px, 14vw, 180px);
-}
-
-/* Always a column: question, one line of reassurance, then the one button. */
-.cta__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.cta__title {
-  font-size: var(--step-h1);
-  margin: 0;
-}
-
-.cta__sub {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: var(--step-lede);
-  margin: 18px 0 36px;
-}
 </style>

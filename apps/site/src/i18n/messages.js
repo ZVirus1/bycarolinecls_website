@@ -36,7 +36,7 @@ export const MESSAGES = {
     'header.closeMenu': 'Close menu',
 
     'hero.tagline': 'Bridal Makeup Artist',
-    'hero.cta': 'Check your date',
+    'hero.cta': 'Ask about your date',
     'hero.work': 'See the work',
 
     'soon.body':
@@ -60,7 +60,7 @@ export const MESSAGES = {
     'services.group.Makeup': 'Family, guests and occasions',
     'home.pricelist': 'Ask for the pricelist',
     'home.ctaTitle': 'Have a date in mind?',
-    'home.ctaSub': 'Tell me about it. I reply within 24 hours.',
+    'home.ctaSub': 'Tell me about it on WhatsApp.',
     'steps.title': 'How booking works',
     'steps.1.title': 'Send your details',
     'steps.1.body':
@@ -88,25 +88,23 @@ export const MESSAGES = {
     // certifications and no client numbers, because none of that is verified.
     // Caroline should rewrite these in her own words.
     'about.p1':
-      'The brief is never really "natural" or "bold". It\'s how you want to feel when you turn around and the people who love you see you for the first time.',
+      'The brief is never really “natural” or “bold”. It\'s how you want to feel when you turn around and the people who love you see you for the first time.',
     'about.p2':
       'I work with brides in Medan and the surrounding region: the wedding day itself, and the engagement, prewedding and family portraits around it. Every booking starts with a conversation about your dress, your venue and your light, so that nothing on the day is a surprise.',
     'about.basedIn': 'Based in',
     'about.enquiries': 'Enquiries',
-    'about.book': 'Check your date',
+    'about.book': 'Ask about your date',
     'about.portfolioCta': 'See the portfolio',
 
     'book.title': 'Let\'s talk about your day',
     'book.note':
-      'Ask about prices, availability or a date you have in mind. I reply on WhatsApp within 24 hours.',
+      'Prices, availability or a date you already have in mind: it all comes to me on WhatsApp.',
     'book.service': 'Service',
     'book.servicePlaceholder': 'Not sure yet',
     'book.date': 'Preferred date',
     'book.time': 'Preferred time',
     'book.submit': 'Continue on WhatsApp',
     'book.preview': 'Preview your message',
-    'book.footnote':
-      'Fill in what you know and leave the rest. WhatsApp opens with your message ready to send, and nothing is booked until we\'ve talked it through.',
 
     'footer.rights': '© {year} {name}. All rights reserved.',
 
@@ -131,7 +129,7 @@ export const MESSAGES = {
     'nav.home': 'Beranda',
     'nav.portfolio': 'Portofolio',
     'nav.about': 'Tentang',
-    'nav.contact': 'Hubungi Saya',
+    'nav.contact': 'Hubungi saya',
 
     'header.home': 'Beranda Bycarolinecls',
     'header.openMenu': 'Buka menu',
@@ -139,7 +137,7 @@ export const MESSAGES = {
 
     // Left in English on purpose - see the note at the top of this file.
     'hero.tagline': 'Bridal Makeup Artist',
-    'hero.cta': 'Cek tanggal Anda',
+    'hero.cta': 'Tanyakan tanggal Anda',
     'hero.work': 'Lihat karya',
 
     'soon.body':
@@ -163,7 +161,7 @@ export const MESSAGES = {
     'services.group.Makeup': 'Keluarga, tamu, dan acara lainnya',
     'home.pricelist': 'Minta daftar harga',
     'home.ctaTitle': 'Sudah punya tanggal?',
-    'home.ctaSub': 'Ceritakan pada saya. Saya membalas dalam 24 jam.',
+    'home.ctaSub': 'Ceritakan pada saya lewat WhatsApp.',
     'steps.title': 'Cara memesan',
     'steps.1.title': 'Kirim detail Anda',
     'steps.1.body':
@@ -188,25 +186,23 @@ export const MESSAGES = {
     'about.lead':
       'Bagi saya, makeup pengantin bukan soal satu tampilan tertentu, melainkan soal perasaan.',
     'about.p1':
-      'Permintaannya tidak pernah benar-benar "natural" atau "bold", melainkan bagaimana Anda ingin merasa saat berbalik dan orang-orang terdekat melihat Anda untuk pertama kalinya.',
+      'Permintaannya tidak pernah benar-benar “natural” atau “bold”, melainkan bagaimana Anda ingin merasa saat berbalik dan orang-orang terdekat melihat Anda untuk pertama kalinya.',
     'about.p2':
       'Saya melayani pengantin di Medan dan sekitarnya: untuk hari pernikahan itu sendiri, juga untuk engagement, prewedding, dan foto keluarga di sekitarnya. Setiap pemesanan dimulai dengan obrolan tentang gaun, lokasi, dan pencahayaan Anda, agar tidak ada kejutan di hari H.',
     'about.basedIn': 'Berlokasi di',
     'about.enquiries': 'Pertanyaan',
-    'about.book': 'Cek tanggal Anda',
+    'about.book': 'Tanyakan tanggal Anda',
     'about.portfolioCta': 'Lihat portofolio',
 
     'book.title': 'Mari bicarakan hari Anda',
     'book.note':
-      'Tanyakan harga, ketersediaan, atau tanggal yang Anda rencanakan. Saya membalas lewat WhatsApp dalam 24 jam.',
+      'Harga, ketersediaan, atau tanggal yang sudah Anda rencanakan: semuanya bisa ditanyakan lewat WhatsApp.',
     'book.service': 'Layanan',
     'book.servicePlaceholder': 'Belum yakin',
     'book.date': 'Tanggal yang diinginkan',
     'book.time': 'Jam yang diinginkan',
     'book.submit': 'Lanjutkan di WhatsApp',
     'book.preview': 'Lihat pesan Anda',
-    'book.footnote':
-      'Isi yang Anda ketahui, sisanya boleh dikosongkan. WhatsApp akan terbuka dengan pesan siap dikirim, dan belum ada yang dipesan sebelum kita membicarakannya.',
 
     // Left in English on purpose - see the note at the top of this file.
     'footer.rights': '© {year} {name}. All rights reserved.',

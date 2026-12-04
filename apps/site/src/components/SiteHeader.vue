@@ -47,10 +47,51 @@
 
     <nav id="primary-nav" class="hdr__nav" :class="{ 'is-open': open }" aria-label="Primary">
       <ul>
+        <!-- Desktop, pinned row only: the mark, small, so the brand stays on
+             screen once the big logo has scrolled away. -->
+        <li class="hdr__pin-logo" aria-hidden="true">
+          <router-link :to="lp('/')" tabindex="-1">
+            <img :src="logo" alt="" width="756" height="325" />
+          </router-link>
+        </li>
+
         <li v-for="item in nav" :key="item.to" :class="{ 'hdr__nav-cta': item.cta }">
-          <router-link :to="lp(item.to)" :tabindex="item.cta && !stuck && !open ? -1 : null" @click="open = false">{{
-            t(`nav.${item.key}`)
-          }}</router-link>
+          <!-- Desktop, pinned row only: the language link travels with the
+               Contact pill, so neither disappears on scroll. -->
+          <router-link
+            v-if="item.cta"
+            :to="swap"
+            class="hdr__pin-lang"
+            :title="t('locale.switch')"
+            :hreflang="other"
+            :tabindex="stuck ? null : -1"
+          >
+            <FlagIcon :locale="locale" />
+            <span aria-hidden="true">{{ t('locale.label') }}</span>
+            <span class="visually-hidden">{{ t('locale.switch') }}</span>
+          </router-link>
+          <router-link
+            :to="lp(item.to)"
+            :tabindex="item.cta && !stuck && !open ? -1 : null"
+            @click="open = false"
+            >{{ t(`nav.${item.key}`) }}</router-link
+          >
+        </li>
+
+        <!-- Phones: the social marks live in the menu, not the bar. Three
+             icons, the mark, the language pill and the burger in 375px was a
+             crowd; the bar now carries only what is needed on every screen. -->
+        <li class="hdr__menu-social">
+          <a
+            v-for="s in socials"
+            :key="s.label"
+            :href="s.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="s.label"
+          >
+            <SocialIcon :name="s.icon" :size="22" />
+          </a>
         </li>
       </ul>
     </nav>
@@ -78,6 +119,9 @@ watch(
 const hdr = ref(null)
 const bar = ref(null)
 const burger = ref(null)
+
+// The open menu is a full-height sheet; the page behind it must not scroll.
+watch(open, (v) => document.documentElement.classList.toggle('menu-open', v))
 
 async function toggle() {
   open.value = !open.value
@@ -116,6 +160,7 @@ onMounted(() => {
   window.addEventListener('keydown', onKey)
 })
 onBeforeUnmount(() => {
+  document.documentElement.classList.remove('menu-open')
   ro?.disconnect()
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKey)
@@ -359,6 +404,60 @@ onBeforeUnmount(() => {
   inset: -6px -4px;
 }
 
+.hdr__nav-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The pinned-row extras share the Contact pill's fade. */
+.hdr__pin-logo {
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  translate: 0 -50%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-2) var(--ease),
+    visibility 0s linear var(--dur-2);
+}
+.hdr.is-stuck .hdr__pin-logo {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur-2) var(--ease);
+}
+.hdr__pin-logo a {
+  display: block;
+  padding: 0;
+  background: none;
+}
+.hdr__pin-logo img {
+  width: 92px;
+  height: auto;
+}
+
+.hdr__nav .hdr__pin-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  background: none;
+}
+.hdr__nav .hdr__pin-lang:hover {
+  color: var(--ink);
+  background: rgb(29 29 29 / 0.05);
+}
+
+.hdr__menu-social {
+  display: none;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -454,9 +553,27 @@ onBeforeUnmount(() => {
   .hdr.is-open {
     background: var(--paper);
   }
+  /* The socials leave the bar for the menu. */
+  .hdr__social {
+    display: none;
+  }
+  /* Mark on the left, controls on the right - the iOS bar layout. */
+  .hdr__bar {
+    grid-template-columns: auto 1fr;
+  }
+  .hdr__logo {
+    justify-self: start;
+  }
+  .hdr__pin-logo,
+  .hdr__nav .hdr__pin-lang,
+  .hdr.is-stuck .hdr__pin-logo {
+    display: none;
+  }
   .hdr__nav.is-open {
     display: block;
-    max-height: calc(100dvh - 72px);
+    /* Full height under the bar: a half-height sheet left the page showing
+       below it, live-looking but unreachable. */
+    height: calc(100dvh - var(--hdr-bar-h, 80px));
     overflow-y: auto;
     border-top: 1px solid var(--hairline);
     animation: menu-in var(--dur-2) var(--ease-out);
@@ -482,8 +599,18 @@ onBeforeUnmount(() => {
     color: var(--ink);
     background: none;
   }
-  .hdr__nav a.router-link-exact-active {
-    color: var(--ink-faint);
+  /* The current page stays black (grey read as disabled) and carries a
+     small dot instead. */
+  .hdr__nav a.router-link-exact-active::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -1px;
+    border-radius: 50%;
+    background: var(--accent);
   }
   .hdr__nav a::after {
     inset: 0;
@@ -509,6 +636,27 @@ onBeforeUnmount(() => {
   }
   .hdr__nav-cta a.router-link-exact-active {
     color: var(--paper);
+  }
+  .hdr__nav-cta a.router-link-exact-active::before {
+    display: none;
+  }
+  .hdr__menu-social {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 28px;
+  }
+  .hdr__nav .hdr__menu-social a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    color: var(--ink-soft);
+  }
+  .hdr__nav .hdr__menu-social a::before {
+    display: none;
   }
 }
 
@@ -542,33 +690,9 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 374 and not 380: 375px is the iPhone SE and 13 mini, and at 375 the code
-   still clears the logo by 9px. At 360 - the common Android width - it does
-   not, so below that the flag carries the language on its own. It is the part
-   of the pill that reads at a glance anyway, and the link keeps its
-   "Read in English" label for anyone who cannot see it. */
-@media (max-width: 374px) {
-  /* The pill goes with the code. An empty pill around a 16px flag reads as a
-     stray circle, so here the flag becomes the control itself - bigger, and
-     carrying its own hairline ring - inside an unchanged 40px tap area. */
-  .hdr__lang {
-    gap: 0;
-    min-width: 40px;
-    padding: 0 9px;
-    border-color: transparent;
-  }
-  .hdr__lang:hover {
-    background: none;
-    border-color: transparent;
-  }
-  .hdr__lang :deep(.flag) {
-    width: 22px;
-    height: 15px;
-  }
-  .hdr__lang-code {
-    display: none;
-  }
-}
+/* (A 374px rule used to drop the "EN"/"ID" code and leave a bare flag. With
+   the social marks moved into the menu the bar has room, so the pill keeps
+   its code at every width.) */
 
 /* 360px is the commonest Android width and the logo is at its full 118px here,
    so the marks give the next few pixels rather than the mark. */

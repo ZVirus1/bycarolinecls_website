@@ -125,10 +125,6 @@ export const portfolio = [
     src: '/portfolio/bridal-ball-gown.webp',
     alt: 'Soft bridal makeup with a beaded ball gown and a dewy skin finish',
   },
-  {
-    src: '/portfolio/traditional-chindian.webp',
-    alt: 'Traditional bridal makeup with maang tikka and statement eyes',
-  },
   { src: '/portfolio/evening-teal.webp', alt: 'Party makeup with a soft warm eye and a peach lip' },
   {
     src: '/portfolio/editorial-beret.webp',
@@ -162,6 +158,10 @@ export const portfolio = [
   {
     src: '/portfolio/bridal-lace-pearls.webp',
     alt: 'Bridal makeup with a lace bodice, pearls and a luminous base',
+  },
+  {
+    src: '/portfolio/traditional-chindian.webp',
+    alt: 'Traditional bridal makeup with maang tikka and statement eyes',
   },
   {
     src: '/portfolio/traditional-kebaya.webp',

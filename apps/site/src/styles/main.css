@@ -44,7 +44,7 @@
   --accent: #7d6448;
   --rule: #e4dfd7;
   --hairline: rgb(29 29 29 / 0.1);
-  --glass: rgb(250 248 245 / 0.78);
+  --glass: rgb(250 248 245 / 0.86);
 
   /* type */
   --display: 'Roxborough CF', 'Roxborough Fallback', Georgia, 'Times New Roman', serif;
@@ -218,7 +218,8 @@ p {
   font-size: var(--step-h2);
 }
 .sec-head .lede {
-  margin: 14px 0 0;
+  margin-top: 14px;
+  margin-bottom: 0;
 }
 
 /* Title on the left, a quiet link on the right, sharing one baseline. */

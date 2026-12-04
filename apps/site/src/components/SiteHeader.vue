@@ -410,7 +410,7 @@ onBeforeUnmount(() => {
      reach. Lighter blur - mid-range Android pays for every pixel of it. */
   .hdr {
     top: 0;
-    background: rgb(250 248 245 / 0.88);
+    background: rgb(250 248 245 / 0.92);
     -webkit-backdrop-filter: saturate(180%) blur(12px);
     backdrop-filter: saturate(180%) blur(12px);
   }
@@ -451,6 +451,9 @@ onBeforeUnmount(() => {
   }
   /* The open menu is a sheet under the pinned bar, scrolling on its own if a
      short landscape phone cannot fit it. */
+  .hdr.is-open {
+    background: var(--paper);
+  }
   .hdr__nav.is-open {
     display: block;
     max-height: calc(100dvh - 72px);

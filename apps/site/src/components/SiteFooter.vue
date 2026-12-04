@@ -6,11 +6,15 @@
         <p class="ftr__meta">{{ t('hero.tagline') }} · {{ business.location }}</p>
       </div>
 
-      <nav aria-label="Footer">
+      <!-- Words and marks are two lists, so on a phone the marks wrap as one
+           group instead of leaving two icons stranded on a line of their own. -->
+      <nav aria-label="Footer" class="ftr__nav">
         <ul class="ftr__links">
           <li v-for="item in nav" :key="item.to">
             <router-link :to="lp(item.to)">{{ t(`nav.${item.key}`) }}</router-link>
           </li>
+        </ul>
+        <ul class="ftr__links ftr__socials">
           <li v-for="s in socials" :key="s.label">
             <a
               :href="s.href"
@@ -73,6 +77,18 @@ const year = new Date().getFullYear()
    few pixels off the plain text links beside them. */
 /* Row gap goes to zero because each link now carries its own 44px height;
    keeping both would space the wrapped rows twice. */
+.ftr__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 40px;
+}
+
+.ftr__socials {
+  gap: 0 26px;
+  padding-inline: 13px;
+}
+
 .ftr__links {
   display: flex;
   flex-wrap: wrap;

@@ -53,7 +53,7 @@ export const MESSAGES = {
     'home.portfolio': 'Portfolio',
     'home.portfolioLoading': 'Loading the latest work…',
     'home.viewAll': 'View full portfolio',
-    'home.follow': 'Follow on Instagram',
+    'home.follow': 'Follow me on Instagram',
 
     'home.services': 'Services',
     'svc.wedding.title': 'Wedding',
@@ -226,7 +226,7 @@ export const MESSAGES = {
     'home.portfolio': 'Portofolio',
     'home.portfolioLoading': 'Sebentar ya, lagi loading…',
     'home.viewAll': 'Lihat semua portofolio',
-    'home.follow': 'Follow di Instagram',
+    'home.follow': 'Follow aku di Instagram',
 
     'home.services': 'Layanan',
     'svc.wedding.title': 'Wedding',

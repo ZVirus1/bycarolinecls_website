@@ -44,14 +44,23 @@
           loading="lazy"
           decoding="async"
         />
-        <img
+        <!-- A short film from Instagram, the larger of the two and in front.
+             Muted and looping so it can play inline; it loads and plays only
+             while on screen, and stays on its poster frame for readers who
+             ask for reduced motion. -->
+        <video
+          ref="introFilm"
           v-reveal="120"
-          src="/portfolio/bridal-ball-gown.webp"
-          alt=""
           class="intro__img intro__img--b"
-          loading="lazy"
-          decoding="async"
-        />
+          poster="/portfolio/bridal-veil-film.webp"
+          muted
+          loop
+          playsinline
+          preload="none"
+          disablepictureinpicture
+        >
+          <source src="/portfolio/bridal-veil-film.mp4" type="video/mp4" />
+        </video>
       </div>
       <div class="intro__text">
         <p v-reveal class="eyebrow">{{ t('home.introEyebrow') }}</p>
@@ -201,7 +210,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import InstagramGrid from '../components/InstagramGrid.vue'
 import CtaBand from '../components/CtaBand.vue'
 import FaqList from '../components/FaqList.vue'
@@ -218,6 +227,24 @@ const { t, lp } = useI18n()
 const { items, done, start } = useInstagramFeed({ pageSize: 10 })
 onMounted(start)
 
+// Play the intro film only while it is on screen, and not at all for readers
+// who prefer reduced motion: they keep the poster frame.
+const introFilm = ref(null)
+let filmObserver = null
+onMounted(() => {
+  const film = introFilm.value
+  if (!film || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  filmObserver = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting) film.play().catch(() => {})
+      else film.pause()
+    },
+    { threshold: 0.25 },
+  )
+  filmObserver.observe(film)
+})
+onBeforeUnmount(() => filmObserver?.disconnect())
+
 const stripImages = [
   '/portfolio/evening-gold.webp',
   '/portfolio/traditional-gold.webp',
@@ -231,7 +258,6 @@ const stripImages = [
 const used = new Set([
   ...heroImages.map((h) => h.src),
   '/portfolio/bridal-tiara.webp',
-  '/portfolio/bridal-ball-gown.webp',
   '/portfolio/bridal-lace-pearls.webp',
   '/portfolio/traditional-kebaya.webp',
 ])
@@ -467,10 +493,11 @@ const serviceCards = [
   align-items: center;
 }
 
-/* Two photographs, one stepped down and over the other. */
+/* A photograph behind, and the portrait film stepped down and over it as
+   the larger of the two. */
 .intro__media {
   position: relative;
-  aspect-ratio: 1 / 1.08;
+  aspect-ratio: 1 / 1.22;
 }
 .intro__img {
   position: absolute;
@@ -482,16 +509,16 @@ const serviceCards = [
 .intro__img--a {
   left: 0;
   top: 0;
-  width: 64%;
+  width: 54%;
   aspect-ratio: 4 / 5;
   object-position: 50% 25%;
 }
 .intro__img--b {
   right: 0;
   bottom: 0;
-  width: 50%;
-  aspect-ratio: 4 / 5;
-  object-position: 50% 25%;
+  width: 64%;
+  aspect-ratio: 9 / 16;
+  object-position: 50% 30%;
   outline: 8px solid var(--paper);
 }
 

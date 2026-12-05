@@ -203,7 +203,7 @@ export const MESSAGES = {
     'nav.pricelist': 'Pricelist',
     'nav.about': 'Tentang',
     'nav.book': 'Booking',
-    'nav.cta': 'Booking sekarang',
+    'nav.cta': 'Booking',
 
     'header.home': 'Beranda Bycarolinecls',
     'header.openMenu': 'Buka menu',
@@ -215,18 +215,18 @@ export const MESSAGES = {
     'hero.work': 'Lihat portofolio',
 
     'soon.body':
-      'Website baru lagi disiapkan. Sementara itu, langsung chat aku aja untuk booking atau tanya-tanya ya. Aku balas dalam 24 jam.',
+      'Website baru lagi disiapkan. Sementara itu, langsung chat saya untuk booking atau tanya-tanya ya. Saya balas dalam 24 jam.',
     'soon.whatsapp': 'Chat di WhatsApp',
 
     'home.introEyebrow': 'Bridal makeup artist di Medan',
-    'home.introHeading': 'Hai, aku Caroline',
+    'home.introHeading': 'Hai, saya Caroline',
     'home.intro':
-      'Aku melayani makeup dan hairdo untuk wedding, engagement, sangjit, holy matrimony, dan acara spesial lainnya. Setiap look aku sesuaikan dengan bentuk wajah, gaun, dan gaya yang kamu mau, dan dibuat awet dari pagi sampai acara selesai.',
-    'home.aboutCta': 'Selengkapnya tentang aku',
+      'Saya melayani makeup dan hairdo untuk wedding, engagement, sangjit, holy matrimony, dan acara spesial lainnya. Setiap look saya sesuaikan dengan bentuk wajah, gaun, dan gaya yang kamu mau, dan dibuat awet dari pagi sampai acara selesai.',
+    'home.aboutCta': 'Selengkapnya tentang saya',
     'home.portfolio': 'Portofolio',
     'home.portfolioLoading': 'Sebentar ya, lagi loading…',
     'home.viewAll': 'Lihat semua portofolio',
-    'home.follow': 'Follow aku di Instagram',
+    'home.follow': 'Follow saya di Instagram',
 
     'home.services': 'Layanan',
     'svc.wedding.title': 'Wedding',
@@ -253,15 +253,15 @@ export const MESSAGES = {
     'steps.3.title': 'Kunci tanggalnya',
     'steps.3.body': 'Kalau tanggalnya masih kosong, tinggal DP 50% buat kunci jadwalnya.',
     'steps.4.title': 'Hari H',
-    'steps.4.body': 'Pelunasan H-1, dan di hari H aku yang datang ke tempatmu.',
+    'steps.4.body': 'Pelunasan H-1, dan di hari H saya yang datang ke tempatmu.',
 
     'faq.title': 'Pertanyaan umum',
     'faq.1.q': 'Lokasinya di mana? Ada studio?',
     'faq.1.a':
-      'Aku di Medan, Sumatera Utara. Studionya lagi disiapkan, jadi untuk sekarang aku yang datang ke tempatmu: rumah, hotel, apartemen, atau venue.',
+      'Saya di Medan, Sumatera Utara. Studionya lagi disiapkan, jadi untuk sekarang saya yang datang ke tempatmu: rumah, hotel, apartemen, atau venue.',
     'faq.2.q': 'Gimana cara booking?',
     'faq.2.a':
-      'Isi form booking di website ini, terus kirim lewat WhatsApp. Aku cek jadwal dulu, kalau tanggalnya masih kosong, tinggal DP 50% buat keep tanggalnya ya.',
+      'Isi form booking di website ini, terus kirim lewat WhatsApp. Saya cek jadwal dulu, kalau tanggalnya masih kosong, tinggal DP 50% buat keep tanggalnya ya.',
     'faq.3.q': 'Pelunasannya kapan?',
     'faq.3.a': 'Pelunasan paling lambat H-1 ya.',
     'faq.4.q': 'Bisa cancel atau kurangi jumlah orang?',
@@ -278,13 +278,13 @@ export const MESSAGES = {
       'Bisa dong: pesta, sister, bridesmaid, wisuda, sampai makeup mama atau mature, semuanya ada di pricelist general.',
     'faq.8.q': 'Mulai makeup jam berapa?',
     'faq.8.a':
-      'Kasih tahu aja jam berapa kamu harus sudah ready (selesai makeup), nanti aku atur jam mulainya.',
+      'Kasih tahu aja jam berapa kamu harus sudah ready (selesai makeup), nanti saya atur jam mulainya.',
 
     'cta.title': 'Cek ketersediaan tanggal',
-    'cta.sub': 'Kirim detail acaramu lewat WhatsApp, nanti aku konfirmasi jadwalnya dalam 24 jam.',
+    'cta.sub': 'Kirim detail acaramu lewat WhatsApp, nanti saya konfirmasi jadwalnya dalam 24 jam.',
 
     'portfolio.title': 'Portofolio',
-    'portfolio.lede': 'Hasil terbaru dari Instagram-ku. Klik foto untuk membuka postingannya.',
+    'portfolio.lede': 'Hasil terbaru dari Instagram saya. Klik foto untuk membuka postingannya.',
     'portfolio.ledeFallback': 'Beberapa hasil makeup terbaru.',
     'portfolio.emptyBefore': 'Belum ada yang bisa ditampilkan. Hasil terbaru selalu duluan muncul di',
     'portfolio.emptyAfter': '.',
@@ -313,11 +313,11 @@ export const MESSAGES = {
     'about.eyebrow': 'Tentang',
     'about.title': 'Tentang {artist}',
     'about.p1':
-      'Hai, aku Caroline, bridal makeup artist di Medan, Sumatera Utara. Aku belajar di sekolah dan kursus makeup di Bangkok, Australia, dan Indonesia.',
+      'Hai, saya Caroline, bridal makeup artist di Medan, Sumatera Utara. Saya belajar di sekolah dan kursus makeup di Bangkok, Australia, dan Indonesia.',
     'about.p2':
-      'Aku melayani makeup dan hairdo untuk wedding, engagement, sangjit, holy matrimony, dan acara keluarga. Setiap look aku rencanakan sesuai bentuk wajah, gaun, dan venue-mu, dengan hasil yang awet dan bagus di foto.',
+      'Saya melayani makeup dan hairdo untuk wedding, engagement, sangjit, holy matrimony, dan acara keluarga. Setiap look saya rencanakan sesuai bentuk wajah, gaun, dan venue-mu, dengan hasil yang awet dan bagus di foto.',
     'about.p3':
-      'Studioku lagi disiapkan. Untuk sekarang aku yang datang ke tempatmu, di seluruh Medan, dan bisa juga ke luar kota sampai luar negeri.',
+      'Studio saya lagi disiapkan. Untuk sekarang saya yang datang ke tempatmu, di seluruh Medan, dan bisa juga ke luar kota sampai luar negeri.',
     'about.certTitle': 'Sekolah & sertifikat',
     'about.cert.1': 'Bangkok',
     'about.cert.2': 'Australia',
@@ -332,11 +332,11 @@ export const MESSAGES = {
     'book.eyebrow': 'Booking',
     'book.title': 'Form booking',
     'book.note':
-      'Isi form-nya dengan lengkap ya, terus kirim lewat WhatsApp. Aku cek jadwal dan balas dalam 24 jam.',
+      'Isi form-nya dengan lengkap ya, terus kirim lewat WhatsApp. Saya cek jadwal dan balas dalam 24 jam.',
     'book.name': 'Nama',
     'book.date': 'Tanggal acara',
     'book.address': 'Alamat',
-    'book.addressHint': 'Aku datang ke mana? Rumah, hotel, atau venue.',
+    'book.addressHint': 'Saya datang ke mana? Rumah, hotel, atau venue.',
     'book.ready': 'Jam harus ready (selesai makeup)',
     'book.event': 'Acara',
     'book.eventPlaceholder': 'Pilih acaramu',
@@ -361,8 +361,8 @@ export const MESSAGES = {
     'notfound.home': 'Balik ke beranda',
 
     'wa.hello': 'Halo Kak Caroline!',
-    'wa.enquiry': 'Aku mau tanya-tanya soal booking makeup.',
-    'wa.book': 'Aku mau booking makeup, ini datanya ya:',
+    'wa.enquiry': 'Saya mau tanya-tanya soal booking makeup.',
+    'wa.book': 'Saya mau booking makeup, ini datanya ya:',
   },
 }
 

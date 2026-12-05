@@ -241,6 +241,16 @@ onBeforeUnmount(() => {
   margin-right: calc(var(--micro-track) * -1);
 }
 
+/* One size in both languages: the button keeps the English width and the
+   pill's 44px height, so switching language does not reshuffle the bar. */
+.hdr__cta {
+  box-sizing: border-box;
+  min-width: 125px;
+  height: 44px;
+  justify-content: center;
+  text-align: center;
+}
+
 .hdr__lang:hover {
   color: var(--ink);
   border-color: var(--ink);
@@ -550,8 +560,16 @@ onBeforeUnmount(() => {
     padding: 0 8px;
   }
   .hdr__lang :deep(.flag) {
-    width: 16px;
-    height: 11px;
+    width: 18px;
+    height: 12px;
+  }
+  /* Flag only on phones; the hidden label still names the switch. */
+  .hdr__lang-code {
+    display: none;
+  }
+  .hdr__lang {
+    min-width: 40px;
+    justify-content: center;
   }
   .hdr__nav {
     display: none;
@@ -698,9 +716,7 @@ onBeforeUnmount(() => {
   }
 }
 
-/* (A 374px rule used to drop the "EN"/"ID" code and leave a bare flag. With
-   the social marks moved into the menu the bar has room, so the pill keeps
-   its code at every width.) */
+/* (Phones show the flag alone: see the 720px block.) */
 
 /* 360px is the commonest Android width and the logo is at its full 118px here,
    so the marks give the next few pixels rather than the mark. */

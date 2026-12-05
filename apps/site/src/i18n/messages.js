@@ -49,7 +49,6 @@ export const MESSAGES = {
     'home.introHeading': 'Beautiful, and still you.',
     'home.intro':
       'I’m a bridal and event makeup artist in Medan. Before I pick up a brush, I get to know you: your features, your dress and how you want to feel. Then I create a look that lasts until the very last photo, and still looks like you.',
-    'home.certified': 'Certified in Bangkok, Australia and Indonesia',
     'home.aboutCta': 'More about me',
     'home.portfolio': 'Recent work',
     'home.portfolioSub': 'Weddings, sangjit, holy matrimony and the parties around them.',
@@ -228,7 +227,6 @@ export const MESSAGES = {
     'home.introHeading': 'Tetap cantik, tetap kamu.',
     'home.intro':
       'Aku makeup artist untuk wedding dan acara spesial di Medan. Sebelum mulai, aku kenalan dulu sama kamu: bentuk wajah, gaun, dan look yang kamu mau. Hasilnya makeup yang awet sampai foto terakhir, dan tetap kamu banget.',
-    'home.certified': 'Bersertifikat dari Bangkok, Australia, dan Indonesia',
     'home.aboutCta': 'Kenalan lebih dekat',
     'home.portfolio': 'Hasil terbaru',
     'home.portfolioSub': 'Wedding, sangjit, holy matrimony, sampai party.',

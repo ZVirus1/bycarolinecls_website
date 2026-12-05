@@ -57,10 +57,7 @@
         <p v-reveal class="eyebrow">{{ t('home.introEyebrow') }}</p>
         <h2 v-reveal="60" class="intro__heading" v-html="t('home.introHeading')"></h2>
         <p v-reveal="120" class="intro__body">{{ t('home.intro') }}</p>
-        <p v-reveal="160" class="intro__cert">
-          <span class="intro__cert-dot" aria-hidden="true"></span>{{ t('home.certified') }}
-        </p>
-        <router-link v-reveal="200" :to="lp('/about')" class="link-more">{{
+        <router-link v-reveal="160" :to="lp('/about')" class="link-more">{{
           t('home.aboutCta')
         }}</router-link>
       </div>
@@ -509,23 +506,7 @@ const serviceCards = [
 .intro__body {
   max-width: 46ch;
   color: var(--ink-soft);
-  margin: 24px 0 20px;
-}
-.intro__cert {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 18px;
-  font-size: var(--text-ui);
-  letter-spacing: 0.04em;
-  color: var(--ink);
-}
-.intro__cert-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex: none;
+  margin: 24px 0 28px;
 }
 
 @media (max-width: 860px) {

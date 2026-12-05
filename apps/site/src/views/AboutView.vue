@@ -55,7 +55,7 @@
         <li v-for="n in 3" :key="n" v-reveal="n * 90" class="cert">
           <span class="cert__num" aria-hidden="true">0{{ n }}</span>
           <span class="cert__place">{{ t(`about.cert.${n}`) }}</span>
-          <span class="cert__seal" aria-hidden="true">✦</span>
+          <CertFlag :code="certFlags[n - 1]" class="cert__flag" />
         </li>
       </ul>
     </div>
@@ -115,6 +115,7 @@
 import { computed } from 'vue'
 import CtaBand from '../components/CtaBand.vue'
 import SocialIcon from '../components/SocialIcon.vue'
+import CertFlag from '../components/CertFlag.vue'
 import logo from '../assets/logo.svg'
 import { aboutImage, business, socials } from '../content/site.js'
 import { useI18n } from '../i18n/index.js'
@@ -123,6 +124,9 @@ import { whatsappLink, enquiryMessage } from '../lib/whatsapp.js'
 const { t, lp, locale } = useI18n()
 // The prefilled WhatsApp text follows the page's language.
 const waHref = computed(() => whatsappLink(enquiryMessage({ locale: locale.value })))
+
+// Flags for about.cert.1-3, in the same order: Bangkok, Australia, Indonesia.
+const certFlags = ['th', 'au', 'id']
 
 const ctaImages = [
   '/portfolio/traditional-indian.webp',
@@ -258,12 +262,10 @@ const stripImages = [
   font-size: var(--step-h2);
   line-height: 1;
 }
-.cert__seal {
+.cert__flag {
   position: absolute;
   right: clamp(24px, 3vw, 36px);
-  top: clamp(24px, 3vw, 36px);
-  color: var(--accent);
-  opacity: 0.5;
+  top: clamp(28px, 3.4vw, 44px);
 }
 @media (max-width: 700px) {
   .certs__list {

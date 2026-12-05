@@ -38,7 +38,7 @@
       <div class="intro__media" aria-hidden="true">
         <img
           v-reveal
-          src="/portfolio/traditional-chindian.webp"
+          src="/portfolio/bridal-tiara.webp"
           alt=""
           class="intro__img intro__img--a"
           loading="lazy"
@@ -237,7 +237,7 @@ const stripImages = [
 // Live Instagram posts are left exactly as they come.
 const used = new Set([
   ...heroImages.map((h) => h.src),
-  '/portfolio/traditional-chindian.webp',
+  '/portfolio/bridal-tiara.webp',
   '/portfolio/bridal-ball-gown.webp',
   '/portfolio/bridal-lace-pearls.webp',
   '/portfolio/traditional-kebaya.webp',

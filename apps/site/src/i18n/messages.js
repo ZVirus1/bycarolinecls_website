@@ -45,12 +45,12 @@ export const MESSAGES = {
       'A new site is on its way. In the meantime, message me directly for bookings and enquiries. I reply within 24 hours.',
     'soon.whatsapp': 'Message on WhatsApp',
 
-    'home.introEyebrow': 'Hello, I’m Caroline',
-    'home.introHeading': 'You, at your <em>most beautiful.</em>',
+    'home.introEyebrow': 'Hi, I’m Caroline',
+    'home.introHeading': 'Beautiful, and still you.',
     'home.intro':
-      'Bridal and event makeup in Medan. Soft and glowing or bold and glamorous, every look starts from your face, your dress and your day.',
+      'I’m a bridal and event makeup artist in Medan. Before I pick up a brush, I get to know you: your features, your dress and how you want to feel. Then I create a look that lasts until the very last photo, and still looks like you.',
     'home.certified': 'Certified in Bangkok, Australia and Indonesia',
-    'home.aboutCta': 'About Caroline',
+    'home.aboutCta': 'More about me',
     'home.portfolio': 'Recent work',
     'home.portfolioSub': 'Weddings, sangjit, holy matrimony and the parties around them.',
     'home.portfolioLoading': 'Loading the latest work…',
@@ -154,7 +154,7 @@ export const MESSAGES = {
       'Whether it’s your wedding, a sangjit, a holy matrimony or a family celebration, I start from you: your features, your dress, your venue and how you want to feel. Then I make sure it lasts from the first photo to the last dance.',
     'about.p3':
       'My studio is on the way. For now I come to you, anywhere in Medan, and out of town or abroad too.',
-    'about.certTitle': 'Trained & <em>certified</em>',
+    'about.certTitle': 'Trained & certified',
     'about.cert.1': 'Bangkok',
     'about.cert.2': 'Australia',
     'about.cert.3': 'Indonesia',
@@ -225,11 +225,11 @@ export const MESSAGES = {
     'soon.whatsapp': 'Chat di WhatsApp',
 
     'home.introEyebrow': 'Hai, aku Caroline',
-    'home.introHeading': 'Jadi versi <em>tercantikmu.</em>',
+    'home.introHeading': 'Tetap cantik, tetap kamu.',
     'home.intro':
-      'Makeup wedding dan party di Medan. Mau yang soft dan glowing atau bold dan glam, semuanya aku sesuaikan sama wajah, gaun, dan acaramu.',
+      'Aku makeup artist untuk wedding dan acara spesial di Medan. Sebelum mulai, aku kenalan dulu sama kamu: bentuk wajah, gaun, dan look yang kamu mau. Hasilnya makeup yang awet sampai foto terakhir, dan tetap kamu banget.',
     'home.certified': 'Bersertifikat dari Bangkok, Australia, dan Indonesia',
-    'home.aboutCta': 'Kenalan sama Caroline',
+    'home.aboutCta': 'Kenalan lebih dekat',
     'home.portfolio': 'Hasil terbaru',
     'home.portfolioSub': 'Wedding, sangjit, holy matrimony, sampai party.',
     'home.portfolioLoading': 'Sebentar ya, lagi loading…',
@@ -331,7 +331,7 @@ export const MESSAGES = {
       'Mau wedding, sangjit, holy matrimony, atau acara keluarga, aku selalu mulai dari kamu: bentuk wajah, gaun, venue, dan kamu maunya look yang kayak gimana. Terus aku pastiin makeup-nya awet dari foto pertama sampai acara selesai.',
     'about.p3':
       'Studioku lagi disiapkan. Untuk sekarang aku yang datang ke tempatmu, di seluruh Medan, juga ke luar kota sampai luar negeri.',
-    'about.certTitle': 'Sekolah & <em>sertifikat</em>',
+    'about.certTitle': 'Sekolah & sertifikat',
     'about.cert.1': 'Bangkok',
     'about.cert.2': 'Australia',
     'about.cert.3': 'Indonesia',

@@ -166,7 +166,7 @@
     <div class="shell steps__grid">
       <img
         v-reveal
-        src="/portfolio/bridal-hijab-headpiece.webp"
+        src="/portfolio/traditional-sangjit.webp"
         alt=""
         class="steps__img"
         loading="lazy"
@@ -239,7 +239,8 @@ const used = new Set([
   ...heroImages.map((h) => h.src),
   '/portfolio/traditional-chindian.webp',
   '/portfolio/bridal-ball-gown.webp',
-  ...stripImages,
+  '/portfolio/bridal-lace-pearls.webp',
+  '/portfolio/traditional-kebaya.webp',
 ])
 const featured = computed(() =>
   items.value.filter((it) => it.permalink || !used.has(it.src)).slice(0, 10),

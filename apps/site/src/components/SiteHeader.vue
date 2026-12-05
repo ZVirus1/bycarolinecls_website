@@ -135,7 +135,7 @@ async function toggle() {
   open.value = !open.value
   if (open.value) {
     await nextTick()
-    hdr.value?.querySelector('#primary-nav a')?.focus()
+    hdr.value?.querySelector('#primary-nav li:not(.hdr__pin-logo) a')?.focus()
   }
 }
 

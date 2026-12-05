@@ -5,7 +5,9 @@
  * and set `placeholder` to false. Never invent a review.
  *
  * `image` is optional: a photo from that client's day, if she is happy for it
- * to be shown. Paths are under public/.
+ * to be shown (path under public/). Placeholders deliberately have none, so no
+ * real client's photo ever sits beside words she did not say. While
+ * `placeholder` is true the card also shows a "Sample" tag.
  */
 export const testimonials = [
   {
@@ -16,7 +18,6 @@ export const testimonials = [
     },
     name: { en: 'Client name', id: 'Nama klien' },
     event: { en: 'Wedding', id: 'Wedding' },
-    image: '/portfolio/bridal-feather.webp',
   },
   {
     placeholder: true,
@@ -26,7 +27,6 @@ export const testimonials = [
     },
     name: { en: 'Client name', id: 'Nama klien' },
     event: { en: 'Sangjit', id: 'Sangjit' },
-    image: '/portfolio/traditional-sangjit.webp',
   },
   {
     placeholder: true,
@@ -35,7 +35,6 @@ export const testimonials = [
       id: 'Testimoni ketiga di sini, misalnya dari mama pengantin atau bridesmaid.',
     },
     name: { en: 'Client name', id: 'Nama klien' },
-    event: { en: 'Mom of the bride', id: 'Mama pengantin' },
-    image: '/portfolio/evening-glow.webp',
+    event: { en: 'Family', id: 'Keluarga' },
   },
 ]

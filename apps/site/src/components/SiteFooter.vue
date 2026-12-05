@@ -125,6 +125,16 @@ const year = new Date().getFullYear()
   margin-inline: -13px;
 }
 
+/* Phones: five words do not fit one line, and a flex wrap strands the last
+   one alone. A three-column grid makes the second row look intended. */
+@media (max-width: 560px) {
+  .ftr__links:not(.ftr__socials) {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    column-gap: 32px;
+  }
+}
+
 /* Small sans, Apple-quiet: the business name above it, in the display face,
    is what should be left in mind - not the legal line. */
 .ftr__legal {

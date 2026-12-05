@@ -11,7 +11,11 @@
         loading="lazy"
         decoding="async"
       />
+      <div v-else class="tm__mono" aria-hidden="true">
+        <img :src="logo" alt="" width="756" height="325" />
+      </div>
       <figure class="tm__body">
+        <span v-if="item.placeholder" class="tm__sample">{{ t('testimonials.sample') }}</span>
         <span class="tm__mark" aria-hidden="true">“</span>
         <blockquote class="tm__quote">{{ item.quote[locale] ?? item.quote.en }}</blockquote>
         <figcaption class="tm__who">
@@ -26,8 +30,9 @@
 <script setup>
 import { testimonials } from '../content/testimonials.js'
 import { useI18n } from '../i18n/index.js'
+import logo from '../assets/logo.svg'
 
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 </script>
 
 <style scoped>
@@ -55,6 +60,32 @@ const { locale } = useI18n()
   object-fit: cover;
   object-position: 50% 25%;
   background: var(--paper-alt);
+}
+
+.tm__mono {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(120% 90% at 30% 20%, #fff 0%, transparent 60%),
+    linear-gradient(160deg, #efe8de, #e4d9ca);
+}
+.tm__mono img {
+  width: 48%;
+  height: auto;
+  opacity: 0.55;
+}
+
+.tm__sample {
+  position: absolute;
+  top: clamp(24px, 2.6vw, 36px);
+  right: clamp(24px, 2.6vw, 36px);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--ink-faint);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
 }
 
 .tm__body {

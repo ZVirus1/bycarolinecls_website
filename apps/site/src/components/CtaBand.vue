@@ -23,7 +23,7 @@ defineProps({
     type: Array,
     default: () => [
       '/portfolio/evening-silver.webp',
-      '/portfolio/bridal-beaded-cape.webp',
+      '/portfolio/evening-glow.webp',
       '/portfolio/editorial-tailored.webp',
     ],
   },

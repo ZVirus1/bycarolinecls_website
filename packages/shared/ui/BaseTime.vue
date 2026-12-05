@@ -78,7 +78,7 @@ const props = defineProps({
 
 const STRINGS = {
   en: { placeholder: 'hh:mm am', open: 'Open the time picker', hour: 'Hour', minute: 'Minute', clear: 'Clear', done: 'Done' },
-  id: { placeholder: 'jj:mm am', open: 'Buka pilihan jam', hour: 'Jam', minute: 'Menit', clear: 'Hapus', done: 'Selesai' },
+  id: { placeholder: 'jj.mm', open: 'Buka pilihan jam', hour: 'Jam', minute: 'Menit', clear: 'Hapus', done: 'Selesai' },
 }
 const L = computed(() => STRINGS[props.locale] ?? STRINGS.en)
 const emit = defineEmits(['update:modelValue'])
@@ -107,9 +107,13 @@ const hour12 = computed(() => {
 })
 const minute = computed(() => parsed.value?.m ?? '')
 const meridiem = computed(() => (!parsed.value ? '' : parsed.value.H < 12 ? 'AM' : 'PM'))
-const display = computed(() =>
-  parsed.value ? `${hour12.value}:${minute.value} ${meridiem.value.toLowerCase()}` : '',
-)
+// Indonesian reads times on the 24-hour clock with a dot ("07.30"); English
+// keeps the 12-hour form the admin has always shown.
+const display = computed(() => {
+  if (!parsed.value) return ''
+  if (props.locale === 'id') return `${String(parsed.value.H).padStart(2, '0')}.${minute.value}`
+  return `${hour12.value}:${minute.value} ${meridiem.value.toLowerCase()}`
+})
 
 function set({ h, m, p }) {
   const nextH = h ?? hour12.value ?? '09'

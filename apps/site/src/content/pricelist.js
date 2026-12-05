@@ -66,14 +66,14 @@ export const generalGroups = [
     title: 'Party · Sister · Bridesmaid · Graduation',
     items: [
       { name: 'Makeup + hairdo', price: 1_000_000 },
-      { name: 'Makeup + hairdo + retouch', price: 1_750_000 },
+      { name: 'Retouch', price: 1_750_000 },
     ],
   },
   {
     title: 'Mom · Mature',
     items: [
       { name: 'Makeup + hairdo', price: 1_300_000 },
-      { name: 'Makeup + hairdo + retouch', price: 2_000_000 },
+      { name: 'Retouch', price: 2_000_000 },
     ],
   },
 ]
@@ -81,7 +81,7 @@ export const generalGroups = [
 /** "Rp 5.000.000", the way the PDFs print it, in both languages. */
 export const rupiah = (n) => `Rp ${n.toLocaleString('id-ID')}`
 
-export const weddingFrom = Math.min(
-  ...weddingPackages.filter((p) => p.name.startsWith('Wedding')).map((p) => p.price),
-)
+// The true lowest price on each list (the wedding card also names engagement
+// and sangjit, so the engagement price is its floor).
+export const weddingFrom = Math.min(...weddingPackages.map((p) => p.price))
 export const generalFrom = Math.min(...generalGroups.flatMap((g) => g.items.map((i) => i.price)))

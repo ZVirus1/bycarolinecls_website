@@ -18,6 +18,33 @@
   font-display: swap;
 }
 
+/* Jost (body) and Cormorant Garamond (italic accents), self-hosted like the
+   brand face rather than fetched from Google: one origin, no third-party
+   request, and they arrive with the page. Both are SIL Open Font License.
+   Latin subset, which covers English and Indonesian. Jost is a variable font,
+   so one file serves 300 to 500. */
+@font-face {
+  font-family: 'Jost';
+  src: url('/fonts/Jost-var-latin.woff2') format('woff2');
+  font-weight: 300 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('/fonts/CormorantGaramond-italic-latin.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('/fonts/CormorantGaramond-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* What headings show during the swap period. Georgia, nudged to roughly the
    brand face's size, so headings do not visibly jump when the real face
    arrives. (Cinzel used to fill this role; it is all-caps, so every heading
@@ -62,7 +89,7 @@
   --step-h2: clamp(1.95rem, 3.5vw, 3rem);
   --step-h3: clamp(1.35rem, 1.9vw, 1.6rem);
   --step-lede: clamp(1.35rem, 1.9vw, 1.7rem);
-  --text-body: clamp(17px, 0.9rem + 0.25vw, 19px);
+  --text-body: clamp(18px, 1rem + 0.2vw, 19px);
   --text-ui: 16px;
   --text-small: 14px;
 

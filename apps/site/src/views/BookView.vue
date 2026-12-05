@@ -27,20 +27,20 @@
             :aria-invalid="bad('name') || null"
             aria-describedby="bk-name-err"
           />
-          <p v-if="bad('name')" id="bk-name-err" class="field__err">{{ t('book.required') }}</p>
+          <p v-if="bad('name')" id="bk-name-err" class="field__err">{{ err('name') }}</p>
         </div>
 
         <div class="field-row">
           <div class="field" :class="{ 'is-bad': bad('date') }" role="group" aria-labelledby="bk-date-l">
             <span id="bk-date-l" class="field__label">{{ t('book.date') }}</span>
             <BaseDate v-model="form.date" :locale="locale" />
-            <p v-if="bad('date')" class="field__err">{{ t('book.required') }}</p>
+            <p v-if="bad('date')" class="field__err">{{ err('date') }}</p>
           </div>
 
           <div class="field" :class="{ 'is-bad': bad('ready') }" role="group" aria-labelledby="bk-ready-l">
             <span id="bk-ready-l" class="field__label">{{ t('book.ready') }}</span>
             <BaseTime v-model="form.ready" :locale="locale" />
-            <p v-if="bad('ready')" class="field__err">{{ t('book.required') }}</p>
+            <p v-if="bad('ready')" class="field__err">{{ err('ready') }}</p>
           </div>
         </div>
 
@@ -51,7 +51,7 @@
             :options="eventOptions"
             :placeholder="t('book.eventPlaceholder')"
           />
-          <p v-if="bad('event')" class="field__err">{{ t('book.required') }}</p>
+          <p v-if="bad('event')" class="field__err">{{ err('event') }}</p>
         </div>
 
         <div class="field" :class="{ 'is-bad': bad('address') }">
@@ -66,7 +66,7 @@
             :placeholder="t('book.addressHint')"
             :aria-invalid="bad('address') || null"
           ></textarea>
-          <p v-if="bad('address')" class="field__err">{{ t('book.required') }}</p>
+          <p v-if="bad('address')" class="field__err">{{ err('address') }}</p>
         </div>
 
         <div class="field-row">
@@ -83,7 +83,7 @@
               required
               :aria-invalid="bad('phone') || null"
             />
-            <p v-if="bad('phone')" class="field__err">{{ t('book.required') }}</p>
+            <p v-if="bad('phone')" class="field__err">{{ err('phone') }}</p>
           </div>
 
           <div class="field">
@@ -182,9 +182,25 @@ const eventOptions = computed(() => [
 
 const REQUIRED = ['name', 'date', 'ready', 'event', 'address', 'phone']
 const tried = ref(false)
-const missing = computed(() => REQUIRED.filter((k) => !String(form[k]).trim()))
+
+// Today in Medan, as YYYY-MM-DD, so a past date can be caught.
+const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+
+// Per field: '' when fine, otherwise the message key to show.
+const problems = computed(() => {
+  const out = {}
+  for (const k of REQUIRED) if (!String(form[k]).trim()) out[k] = 'book.required'
+  if (form.date && form.date < todayIso) out.date = 'book.pastDate'
+  // Digits, spaces, dashes, brackets and a leading +; at least 8 digits.
+  const phone = form.phone.trim()
+  if (phone && (!/^\+?[\d\s\-()]+$/.test(phone) || phone.replace(/\D/g, '').length < 8))
+    out.phone = 'book.badPhone'
+  return out
+})
+const missing = computed(() => Object.keys(problems.value))
 const valid = computed(() => missing.value.length === 0)
-const bad = (k) => tried.value && missing.value.includes(k)
+const bad = (k) => tried.value && k in problems.value
+const err = (k) => t(problems.value[k] ?? 'book.required')
 
 // Built once: the preview shows exactly the text the link carries.
 const message = computed(() => bookingMessage(form, locale.value))

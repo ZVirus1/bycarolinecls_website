@@ -21,13 +21,15 @@
 import { readFileSync } from 'node:fs'
 import { initializeApp, cert } from 'firebase-admin/app'
 import { getFirestore, FieldValue } from 'firebase-admin/firestore'
+import { parseEvents, DEFAULT_TZ } from '../apps/admin/src/lib/ics.js'
 import {
-  parseEvents,
-  hasRecurrence,
-  localDate,
-  localTime,
-  DEFAULT_TZ,
-} from '../apps/admin/src/lib/ics.js'
+  fromTimetreeJson,
+  inWindow,
+  repeats,
+  buildPayload,
+  needsUpdate,
+  scheduleFields,
+} from './timetree-payload.mjs'
 
 const TZ = process.env.BUSINESS_TIMEZONE || DEFAULT_TZ
 const icsPath = process.argv[2]
@@ -64,40 +66,29 @@ let messagesFetched = false
 
 const events = icsPath.endsWith('.json') ? fromJson(raw) : fromIcs(raw)
 console.log(`Parsed ${events.length} event(s) in window.`)
+// Counts only: these logs are public.
+console.log(
+  `  ${events.filter((e) => scheduleFields(e, TZ).multiDay).length} multi-day, ` +
+    `${events.filter(repeats).length} repeating (rule stored in \`recurrence\`, not expanded)`,
+)
 
 /** Output of scripts/timetree-fetch.mjs. */
 function fromJson(text) {
   const data = JSON.parse(text)
-  if (!Array.isArray(data.events)) throw new Error('JSON has no events array')
-  if (data.events.some((e) => e.recurring)) {
-    console.warn('⚠ some events repeat; repeats are not expanded, only first occurrences sync')
-  }
   messagesFetched = data.messagesFetched === true
-  return data.events
-    .map((e) => ({
-      uid: e.uid,
-      summary: e.title,
-      note: e.note,
-      location: e.location,
-      allDay: e.allDay,
-      messages: Array.isArray(e.messages) ? e.messages : [],
-      start: new Date(e.start),
-      end: new Date(e.end),
-    }))
-    .filter((e) => e.end > from && e.start < to)
+  return fromTimetreeJson(data).filter((e) => inWindow(e, from, to))
 }
 
 /** A .ics exported by hand. */
 function fromIcs(text) {
   if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error(`${icsPath} is not a calendar file`)
-  if (hasRecurrence(text)) {
-    console.warn('⚠ feed contains RRULEs; repeats are not expanded, only first occurrences sync')
-  }
-  return parseEvents(text, { from, to, tz: TZ, includeDetails: true }).map((e) => ({
-    ...e,
-    note: e.description ?? '',
-    messages: [],
-  }))
+  return parseEvents(text, { from, to, tz: TZ, includeDetails: true, keepSeries: true }).map(
+    (e) => ({
+      ...e,
+      note: e.description ?? '',
+      messages: [],
+    }),
+  )
 }
 
 const col = db.collection('appointments')
@@ -116,14 +107,6 @@ const seenUids = new Set()
 let batch = db.batch()
 let queued = 0
 
-/** Cheap deep-equal: threads are short, and only text and author can change. */
-function sameMessages(a, b) {
-  const left = a ?? []
-  const right = b ?? []
-  if (left.length !== right.length) return false
-  return left.every((m, i) => m.id === right[i].id && m.text === right[i].text)
-}
-
 async function flush() {
   if (queued) {
     await batch.commit()
@@ -136,31 +119,9 @@ for (const e of events) {
   const uid = e.uid || `${e.start.toISOString()}|${e.summary}`
   seenUids.add(uid)
 
-  // hasInvoice is deliberately NOT in here: it belongs to us, not TimeTree.
-  // Including it would wipe the invoice flag off a booking whose title or time
-  // later changed in TimeTree, orphaning the invoice.
-  const messages = (e.messages ?? []).map((m) => ({
-    id: String(m.id ?? ''),
-    author: m.author ?? '',
-    text: String(m.text ?? ''),
-    at: m.at ?? null,
-  }))
-
-  const payload = {
-    clientName: e.summary || 'TimeTree event',
-    appointmentDate: localDate(e.start, TZ),
-    appointmentTime: e.allDay ? '' : localTime(e.start, TZ),
-    // TimeTree shows a start and an end; the admin now shows the same range.
-    appointmentEndTime: e.allDay ? '' : localTime(e.end, TZ),
-    address: e.location || '',
-    note: e.note || '',
-    source: 'timetree',
-    timetreeUid: uid,
-    syncedAt: FieldValue.serverTimestamp(),
-  }
-
-  // Only claim a thread is empty when we actually managed to read threads.
-  if (messagesFetched || messages.length) payload.messages = messages
+  // Field list and the "changed?" test live in timetree-payload.mjs (tested).
+  const { payload, messages } = buildPayload(e, { tz: TZ, uid, messagesFetched })
+  payload.syncedAt = FieldValue.serverTimestamp()
 
   const prior = existing.get(uid)
   if (!prior) {
@@ -172,15 +133,7 @@ for (const e of events) {
       createdAt: FieldValue.serverTimestamp(),
     })
     created++
-  } else if (
-    prior.appointmentDate !== payload.appointmentDate ||
-    prior.appointmentTime !== payload.appointmentTime ||
-    prior.appointmentEndTime !== payload.appointmentEndTime ||
-    prior.clientName !== payload.clientName ||
-    (prior.note || '') !== payload.note ||
-    (prior.address || '') !== payload.address ||
-    ('messages' in payload && !sameMessages(prior.messages, payload.messages))
-  ) {
+  } else if (needsUpdate(prior, payload)) {
     // Only touch docs that actually changed, so invoices attached to a booking
     // are never needlessly rewritten.
     batch.update(col.doc(prior.id), payload)

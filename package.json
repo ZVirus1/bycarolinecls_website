@@ -17,6 +17,7 @@
     "build:site": "npm run build --workspace=@bycarolinecls/site",
     "build:admin": "npm run build --workspace=@bycarolinecls/admin",
     "preview": "wrangler pages dev dist",
+    "test": "node --test scripts/*.test.mjs",
     "format": "prettier --write \"apps/*/src/**/*.{js,vue,css}\" \"functions/**/*.js\""
   },
   "devDependencies": {

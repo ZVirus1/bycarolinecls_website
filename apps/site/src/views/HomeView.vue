@@ -70,7 +70,6 @@
       <div class="sec-head sec-head--split">
         <div>
           <h2 v-reveal>{{ t('home.portfolio') }}</h2>
-          <p v-reveal="80" class="lede">{{ t('home.portfolioSub') }}</p>
         </div>
         <router-link :to="lp('/portfolio')" class="link-more">{{ t('home.viewAll') }}</router-link>
       </div>
@@ -98,7 +97,6 @@
     <div class="shell">
       <div class="sec-head sec-head--center">
         <h2 v-reveal>{{ t('home.services') }}</h2>
-        <p v-reveal="80" class="lede">{{ t('home.servicesSub') }}</p>
       </div>
 
       <div class="services__cards">
@@ -152,7 +150,6 @@
     <div class="shell">
       <div class="sec-head sec-head--center">
         <h2 v-reveal v-html="t('testimonials.title')"></h2>
-        <p v-reveal="80" class="lede">{{ t('testimonials.sub') }}</p>
       </div>
       <TestimonialList />
     </div>
@@ -195,7 +192,6 @@
     <div class="shell faq-sec__grid">
       <div class="sec-head faq-sec__head">
         <h2 v-reveal v-html="t('faq.title')"></h2>
-        <p v-reveal="80" class="lede">{{ t('faq.sub') }}</p>
       </div>
       <FaqList />
     </div>

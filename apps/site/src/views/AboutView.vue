@@ -25,7 +25,6 @@
         <h1 v-reveal="60" class="about__title">
           {{ t('about.title', { artist: business.artist }) }}
         </h1>
-        <p v-reveal="120" class="about__lead">{{ t('about.lead') }}</p>
         <p
           v-for="(k, i) in ['about.p1', 'about.p2', 'about.p3']"
           :key="k"
@@ -198,15 +197,6 @@ const stripImages = [
   margin-bottom: clamp(18px, 2vw, 28px);
 }
 
-.about__lead {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: var(--step-lede);
-  line-height: 1.35;
-  color: var(--ink);
-  max-width: 28ch;
-  margin: 0 0 24px;
-}
 
 .about__para {
   max-width: var(--measure);

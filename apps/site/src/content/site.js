@@ -22,8 +22,8 @@
  */
 export const heroImages = [
   {
-    src: '/portfolio/bridal-hijab-headpiece.webp',
-    alt: 'Bridal makeup with hijab and a floral pearl headpiece',
+    src: '/portfolio/bridal-veil-roses.webp',
+    alt: 'Soft bridal makeup with a sheer veil against white roses',
   },
   // Centre deliberately: it is the darkest of the three, and it is the panel
   // carrying white type. A bright photo here needs a scrim heavy enough to

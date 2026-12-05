@@ -3,9 +3,8 @@
   <section class="section pl-head">
     <div class="shell pl-head__grid">
       <div>
-        <p v-reveal class="eyebrow">{{ t('pricelist.eyebrow', { year: pricelistYear }) }}</p>
-        <h1 v-reveal="60" class="pl-head__title" v-html="t('pricelist.title')"></h1>
-        <p v-reveal="120" class="lede">{{ t('pricelist.lede') }}</p>
+        <p v-reveal class="eyebrow">{{ t('pricelist.eyebrow') }}</p>
+        <h1 v-reveal="60" class="pl-head__title">{{ t('pricelist.title', { year: pricelistYear }) }}</h1>
         <div v-reveal="180" class="pl-head__ctas">
           <router-link :to="lp('/book')" class="btn">{{ t('pricelist.book') }}</router-link>
           <a :href="pricelistFiles.wedding" class="link-more" download>{{

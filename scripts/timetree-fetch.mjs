@@ -464,9 +464,20 @@ function normalise(e) {
     start: start.toISOString(),
     end: (toDate(e.end_at) ?? start).toISOString(),
     startTimezone: e.start_timezone ?? null,
+    endTimezone: e.end_timezone ?? null,
     recurring: !!(e.recurrences?.length || e.recurring_uuid),
+    // The repeat rule exactly as TimeTree gives it: iCalendar lines such as
+    // "RRULE:FREQ=WEEKLY;BYDAY=SA" or "EXDATE:...". Null when the entry does
+    // not repeat. A single changed occurrence carries recurring_uuid instead.
+    recurrence: rawRecurrence(e.recurrences),
     messages: [],
   }
+}
+
+/** TimeTree's `recurrences` is an array of iCalendar lines, or null. */
+function rawRecurrence(v) {
+  if (!Array.isArray(v) || !v.length) return null
+  return v.map((r) => (typeof r === 'string' ? r : JSON.stringify(r)))
 }
 
 // TimeTree sends epoch milliseconds.

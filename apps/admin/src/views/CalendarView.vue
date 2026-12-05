@@ -111,7 +111,12 @@
         <dl class="sheet__rows">
           <div class="sheet__row">
             <dt>Date</dt>
-            <dd>{{ formatAppointmentDate(selected.appointmentDate) }}</dd>
+            <dd>
+              {{ formatAppointmentDate(selected.appointmentDate) }}
+              <template v-if="selected.multiDay && selected.appointmentEndDate">
+                - {{ formatAppointmentDate(selected.appointmentEndDate) }}
+              </template>
+            </dd>
           </div>
           <div class="sheet__row" v-if="selected.appointmentTime">
             <dt>Time</dt>

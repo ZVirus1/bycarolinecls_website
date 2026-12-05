@@ -248,13 +248,11 @@ html.menu-open {
   line-height: 1.4;
 }
 
-/* An accent word inside a heading: <h2>Real <em>brides</em></h2>. */
+/* Headings stay in one face (owner, 2026-12-05): an <em> inside one is
+   not switched to the italic serif. */
 h1 em,
 h2 em {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0;
+  font-style: normal;
 }
 
 /* A section's title block: big heading, one quiet line under it. */

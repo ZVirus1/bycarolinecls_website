@@ -72,7 +72,7 @@ export const MESSAGES = {
     'svc.from': 'From',
     'svc.prices': 'See prices',
 
-    'testimonials.title': 'Kind <em>words</em>',
+    'testimonials.title': 'Kind words',
     'testimonials.sub': 'From brides and their families.',
     'testimonials.sample': 'Sample',
 
@@ -86,7 +86,7 @@ export const MESSAGES = {
     'steps.4.title': 'Your day',
     'steps.4.body': 'The balance is paid the day before, and I come to you.',
 
-    'faq.title': 'Questions, <em>answered</em>',
+    'faq.title': 'Questions, answered',
     'faq.sub': 'Anything else? Just ask me on WhatsApp.',
     'faq.1.q': 'Where are you based? Do you have a studio?',
     'faq.1.a':
@@ -124,7 +124,7 @@ export const MESSAGES = {
     'portfolio.caughtUp': 'You’re all caught up.',
 
     'pricelist.eyebrow': 'Pricelist {year}',
-    'pricelist.title': 'Packages & <em>prices</em>',
+    'pricelist.title': 'Packages & prices',
     'pricelist.lede': 'Straight from my 2026 pricelist, in rupiah.',
     'pricelist.wedding': 'Wedding',
     'pricelist.weddingSub': 'For the wedding day, engagement, sangjit and holy matrimony.',
@@ -166,7 +166,7 @@ export const MESSAGES = {
     'about.portfolioCta': 'See the portfolio',
 
     'book.eyebrow': 'Booking form',
-    'book.title': 'Let’s book <em>your day</em>',
+    'book.title': 'Let’s book your day',
     'book.note':
       'Fill in every field and send it on WhatsApp. I’ll check my schedule and get back to you within 24 hours.',
     'book.name': 'Name',
@@ -251,7 +251,7 @@ export const MESSAGES = {
     'svc.from': 'Mulai dari',
     'svc.prices': 'Lihat harga',
 
-    'testimonials.title': 'Kata <em>mereka</em>',
+    'testimonials.title': 'Kata mereka',
     'testimonials.sub': 'Dari para pengantin dan keluarganya.',
     'testimonials.sample': 'Contoh',
 
@@ -265,7 +265,7 @@ export const MESSAGES = {
     'steps.4.title': 'Hari H',
     'steps.4.body': 'Pelunasan H-1, dan di hari H aku yang datang ke tempatmu.',
 
-    'faq.title': 'Yang sering <em>ditanya</em>',
+    'faq.title': 'Yang sering ditanya',
     'faq.sub': 'Masih ada pertanyaan? Langsung chat aku di WhatsApp aja.',
     'faq.1.q': 'Lokasinya di mana? Ada studio?',
     'faq.1.a':
@@ -303,7 +303,7 @@ export const MESSAGES = {
     'portfolio.caughtUp': 'Sudah semua, nih.',
 
     'pricelist.eyebrow': 'Pricelist {year}',
-    'pricelist.title': 'Paket & <em>harga</em>',
+    'pricelist.title': 'Paket & harga',
     'pricelist.lede': 'Langsung dari pricelist 2026, dalam rupiah.',
     'pricelist.wedding': 'Wedding',
     'pricelist.weddingSub': 'Untuk hari H, engagement, sangjit, dan holy matrimony.',
@@ -343,7 +343,7 @@ export const MESSAGES = {
     'about.portfolioCta': 'Lihat portofolio',
 
     'book.eyebrow': 'Form booking',
-    'book.title': 'Yuk, booking <em>tanggalmu</em>',
+    'book.title': 'Yuk, booking tanggalmu',
     'book.note':
       'Isi form-nya dengan lengkap ya, terus kirim lewat WhatsApp. Aku cek jadwal dan balas dalam 24 jam.',
     'book.name': 'Nama',

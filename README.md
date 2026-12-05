@@ -325,6 +325,10 @@ can never disagree about a date.
 | `clientName`, `address`, `note`                  | client PII — admin-only, always                              |
 | `appointmentDate`                                | `YYYY-MM-DD`, bucketed in `BUSINESS_TIMEZONE` (Asia/Jakarta) |
 | `appointmentTime`, `appointmentEndTime`          | empty for all-day events                                     |
+| `startAt`, `endAt`                               | ISO UTC instants; `endAt` exclusive (all-day: next midnight) |
+| `appointmentEndDate`, `multiDay`                 | last local day (`YYYY-MM-DD`); true if it spans 2+ days      |
+| `allDay`, `timezone`                             | TimeTree all-day flag and start timezone (or ICS TZID)       |
+| `recurrence`                                     | raw iCal lines (`RRULE:...`, `EXDATE:...`) or null           |
 | `source`                                         | `'timetree'` when the sync created it                        |
 | `timetreeUid`                                    | the key the sync diffs on                                    |
 | `messages[]`                                     | the TimeTree message thread, `{id, author, text, at}`        |

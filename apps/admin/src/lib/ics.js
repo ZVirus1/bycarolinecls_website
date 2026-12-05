@@ -6,7 +6,9 @@
  * (or via the scheduled job in .github/workflows/). Nothing here talks to
  * TimeTree directly.
  *
- * Recurrence rules are NOT expanded - see hasRecurrence().
+ * Recurrence rules are NOT expanded - see hasRecurrence(). With
+ * `includeDetails` the raw rule lines are handed back as `recurrence` so a
+ * reader that can expand them has what it needs.
  */
 
 export const DAY_MS = 86400000
@@ -17,13 +19,40 @@ export function hasRecurrence(ics) {
   return /^RRULE[:;]/m.test(ics)
 }
 
+/** iCalendar properties that make an entry repeat (or edit its repeats). */
+const RECURRENCE_KEYS = new Set(['RRULE', 'RDATE', 'EXDATE'])
+
+/**
+ * True when a repeating entry may still have occurrences on or after `from`.
+ * Without expanding the rule we only know an UNTIL date; anything else (no
+ * end, or a COUNT) is assumed to reach it.
+ */
+export function seriesMayReach(recurrence, from) {
+  if (!Array.isArray(recurrence)) return false
+  const rules = recurrence.filter((l) => /^(RRULE|RDATE)[:;]/i.test(String(l)))
+  if (!rules.length) return false
+  return rules.some((line) => {
+    if (/^RDATE/i.test(line)) return true
+    const until = /(?:^|[:;])UNTIL=([0-9TZ]+)/i.exec(line)
+    if (!until) return true
+    const at = parseIcsDate(until[1], 'UTC')
+    return !at || at >= from
+  })
+}
+
 /**
  * Parses VEVENTs overlapping [from, to).
  *
  * `includeDetails` gates every human-readable field. Public callers MUST leave
  * it false: summaries and locations are clients' private details.
+ *
+ * `keepSeries` also keeps a repeating entry that started before `from` while
+ * its rule may still reach the window (its first occurrence is what comes back).
  */
-export function parseEvents(ics, { from, to, tz = DEFAULT_TZ, includeDetails = false } = {}) {
+export function parseEvents(
+  ics,
+  { from, to, tz = DEFAULT_TZ, includeDetails = false, keepSeries = false } = {},
+) {
   const lines = unfold(ics)
   const out = []
   let cur = null
@@ -38,13 +67,18 @@ export function parseEvents(ics, { from, to, tz = DEFAULT_TZ, includeDetails = f
       if (cur?.start && !cur.cancelled) {
         // All-day events often omit DTEND; treat as covering one full day.
         const end = cur.end ?? new Date(cur.start.getTime() + DAY_MS)
-        if (end > from && cur.start < to) {
+        const recurrence = cur.recurrence?.length ? cur.recurrence : null
+        const overlaps = end > from && cur.start < to
+        const series = keepSeries && cur.start < to && seriesMayReach(recurrence, from)
+        if (overlaps || series) {
           const event = { start: cur.start, end, allDay: !!cur.allDay }
           if (includeDetails) {
             event.uid = cur.uid ?? null
             event.summary = cur.summary ?? ''
             event.location = cur.location ?? ''
             event.description = cur.description ?? ''
+            event.timezone = cur.timezone ?? null
+            event.recurrence = recurrence
           }
           out.push(event)
         }
@@ -61,11 +95,20 @@ export function parseEvents(ics, { from, to, tz = DEFAULT_TZ, includeDetails = f
     const value = line.slice(idx + 1)
     const key = rawKey.split(';')[0].toUpperCase()
 
+    if (RECURRENCE_KEYS.has(key)) {
+      // Kept as the whole line, the same shape TimeTree's own JSON uses.
+      ;(cur.recurrence ??= []).push(line)
+      continue
+    }
+
     switch (key) {
-      case 'DTSTART':
+      case 'DTSTART': {
         cur.start = parseIcsDate(value, tz)
         cur.allDay = /VALUE=DATE(?!-TIME)/i.test(rawKey) || /^\d{8}$/.test(value.trim())
+        const tzid = /;TZID=([^;:]+)/i.exec(rawKey)
+        cur.timezone = tzid ? tzid[1] : /Z$/i.test(value.trim()) ? 'UTC' : null
         break
+      }
       case 'DTEND':
         cur.end = parseIcsDate(value, tz)
         break

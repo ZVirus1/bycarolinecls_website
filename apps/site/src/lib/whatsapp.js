@@ -11,36 +11,51 @@ export function whatsappLink(message) {
 }
 
 /**
- * The one message the site sends. There is no separate pricelist route any
- * more: someone who has not picked a date is asking what things cost, so the
- * message asks for the pricelist; someone who has is asking about that date.
- * Either way it is the same form and the same button.
- *
- * The message follows the language of the page it was sent from - a bride
- * reading the Indonesian site should not open a chat that greets her in
- * English. The service name stays as-is: it is the same string Caroline reads
- * off the pricelist and puts on the invoice.
+ * A plain "hello, I'd like to ask about booking" opener, for the contact
+ * links that are not the booking form (About, the holding page).
  */
-export function enquiryMessage({ service, date, time, locale = DEFAULT_LOCALE } = {}) {
+export function enquiryMessage({ locale = DEFAULT_LOCALE } = {}) {
   const t = (key) => translate(locale, key)
-  const lines = ['Hi Caroline!', '']
-
-  lines.push(date ? t('wa.enquiry') : t('wa.prices'))
-
-  if (service) lines.push(`${t('wa.service')}: ${service}`)
-  if (date) lines.push(`${t('wa.date')}: ${formatDate(date, locale)}`)
-  if (time) lines.push(`${t('wa.time')}: ${time}`)
-
-  lines.push('', date ? t('wa.closeDate') : t('wa.closePrices'))
-
-  return lines.join('\n')
+  return [t('wa.hello'), '', t('wa.enquiry')].join('\n')
 }
 
-function formatDate(iso, locale) {
+/**
+ * The booking form, as Caroline's own "WAJIB ISI FORM DENGAN LENGKAP" form.
+ *
+ * The field labels are HER labels, word for word and in Indonesian on both
+ * language versions of the site: it is the form she already sends clients by
+ * hand, so every booking reaches her in the one shape she (and her assistant)
+ * already reads. Only the greeting follows the page's language. The date is
+ * written out in Indonesian for the same reason.
+ */
+export const BOOKING_LABELS = {
+  name: 'Nama',
+  date: 'Tanggal',
+  address: 'Alamat',
+  ready: 'Jam harus READY (selesai makeup)',
+  event: 'Acara',
+  phone: 'No telp',
+  instagram: 'Instagram',
+}
+
+export function bookingMessage(form, locale = DEFAULT_LOCALE) {
+  const t = (key) => translate(locale, key)
+  const value = {
+    ...form,
+    date: form.date ? formatDate(form.date) : '',
+    instagram: form.instagram ? `@${form.instagram.replace(/^@+/, '').trim()}` : '-',
+  }
+  const lines = Object.entries(BOOKING_LABELS).map(
+    ([k, label]) => `${label} : ${String(value[k] ?? '').trim()}`,
+  )
+  return [`${t('wa.hello')} ${t('wa.book')}`, '', ...lines].join('\n')
+}
+
+function formatDate(iso) {
   const d = new Date(`${iso}T00:00:00`)
   return isNaN(d)
     ? iso
-    : d.toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-GB', {
+    : d.toLocaleDateString('id-ID', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',

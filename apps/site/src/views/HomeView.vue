@@ -32,16 +32,38 @@
     </figure>
   </section>
 
-  <!-- Intro: one statement, centred, with room around it. -->
+  <!-- Intro: a pair of photographs beside a short hello. -->
   <section class="section intro">
-    <div class="shell">
-      <h2 v-reveal class="intro__heading">{{ t('home.introHeading') }}</h2>
-      <p v-reveal="80" class="lede intro__body">
-        {{ t('home.intro', { artist: business.artist }) }}
-      </p>
-      <router-link v-reveal="160" :to="lp('/about')" class="link-more">{{
-        t('home.aboutCta')
-      }}</router-link>
+    <div class="shell intro__grid">
+      <div class="intro__media" aria-hidden="true">
+        <img
+          v-reveal
+          src="/portfolio/traditional-chindian.webp"
+          alt=""
+          class="intro__img intro__img--a"
+          loading="lazy"
+          decoding="async"
+        />
+        <img
+          v-reveal="120"
+          src="/portfolio/bridal-ball-gown.webp"
+          alt=""
+          class="intro__img intro__img--b"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="intro__text">
+        <p v-reveal class="eyebrow">{{ t('home.introEyebrow') }}</p>
+        <h2 v-reveal="60" class="intro__heading" v-html="t('home.introHeading')"></h2>
+        <p v-reveal="120" class="intro__body">{{ t('home.intro') }}</p>
+        <p v-reveal="160" class="intro__cert">
+          <span class="intro__cert-dot" aria-hidden="true"></span>{{ t('home.certified') }}
+        </p>
+        <router-link v-reveal="200" :to="lp('/about')" class="link-more">{{
+          t('home.aboutCta')
+        }}</router-link>
+      </div>
     </div>
   </section>
 
@@ -56,8 +78,6 @@
         <router-link :to="lp('/portfolio')" class="link-more">{{ t('home.viewAll') }}</router-link>
       </div>
 
-      <!-- Placeholder tiles hold the section's height while the first page
-           is in flight; the message only shows if the feed came back empty. -->
       <InstagramGrid
         full-rows
         v-if="featured.length || !done"
@@ -75,8 +95,8 @@
     </div>
   </section>
 
-  <!-- Services. No prices: the pricelist goes out over WhatsApp so every
-       quote can account for date, location and party size. -->
+  <!-- Services: two cards of equal height, each with its starting price.
+       The full list and the PDFs are on /pricelist. -->
   <section class="section section--alt services">
     <div class="shell">
       <div class="sec-head sec-head--center">
@@ -86,47 +106,101 @@
 
       <div class="services__cards">
         <article
-          v-for="(group, gi) in serviceGroups"
-          :key="group.category"
-          v-reveal="gi * 100"
+          v-for="(card, ci) in serviceCards"
+          :key="card.key"
+          v-reveal="ci * 100"
           class="svc-card"
         >
           <img
-            :src="group.image.src"
-            :alt="group.image.alt"
+            :src="card.image"
+            :alt="card.alt"
             class="svc-card__img"
             loading="lazy"
             decoding="async"
           />
           <div class="svc-card__body">
-            <h3 class="svc-card__title">{{ groupLabel(group.category) }}</h3>
+            <div class="svc-card__head">
+              <h3 class="svc-card__title">{{ t(`svc.${card.key}.title`) }}</h3>
+              <p class="svc-card__from">
+                <span>{{ t('svc.from') }}</span> {{ rupiah(card.from) }}
+              </p>
+            </div>
             <ul class="svc-card__list">
-              <li v-for="s in group.items" :key="s.id">{{ s.description }}</li>
+              <li v-for="n in 4" :key="n">{{ t(`svc.${card.key}.${n}`) }}</li>
             </ul>
+            <router-link :to="lp('/pricelist')" class="link-more svc-card__more">{{
+              t('svc.prices')
+            }}</router-link>
           </div>
         </article>
-      </div>
-
-      <div class="services__tail">
-        <p class="services__note">{{ t('home.servicesNote') }}</p>
-        <router-link :to="lp('/book')" class="btn">{{ t('home.pricelist') }}</router-link>
       </div>
     </div>
   </section>
 
-  <!-- How booking works -->
-  <section class="section steps">
+  <!-- A breath of pure photography between the reading sections. -->
+  <section class="strip" aria-hidden="true">
+    <img
+      v-for="(src, i) in stripImages"
+      :key="src"
+      v-reveal="i * 70"
+      :src="src"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </section>
+
+  <!-- Testimonials (temporary content - see content/testimonials.js). -->
+  <section class="section testimonials">
     <div class="shell">
       <div class="sec-head sec-head--center">
-        <h2 v-reveal>{{ t('steps.title') }}</h2>
+        <h2 v-reveal v-html="t('testimonials.title')"></h2>
+        <p v-reveal="80" class="lede">{{ t('testimonials.sub') }}</p>
       </div>
-      <ol class="steps__list">
-        <li v-for="(n, i) in [1, 2, 3]" :key="n" v-reveal="i * 100" class="step">
-          <span class="step__num" aria-hidden="true">{{ n }}</span>
-          <h3 class="step__title">{{ t(`steps.${n}.title`) }}</h3>
-          <p class="step__body">{{ t(`steps.${n}.body`) }}</p>
-        </li>
-      </ol>
+      <TestimonialList />
+    </div>
+  </section>
+
+  <!-- How to book: her real flow, beside a photograph. -->
+  <section class="section section--alt steps">
+    <div class="shell steps__grid">
+      <img
+        v-reveal
+        src="/portfolio/bridal-hijab-headpiece.webp"
+        alt=""
+        class="steps__img"
+        loading="lazy"
+        decoding="async"
+      />
+      <div>
+        <div class="sec-head">
+          <h2 v-reveal>{{ t('steps.title') }}</h2>
+        </div>
+        <ol class="steps__list">
+          <li v-for="(n, i) in [1, 2, 3, 4]" :key="n" v-reveal="i * 80" class="step">
+            <span class="step__num" aria-hidden="true">{{ String(n).padStart(2, '0') }}</span>
+            <div>
+              <h3 class="step__title">{{ t(`steps.${n}.title`) }}</h3>
+              <p class="step__body">{{ t(`steps.${n}.body`) }}</p>
+            </div>
+          </li>
+        </ol>
+        <div class="steps__ctas">
+          <router-link :to="lp('/book')" class="btn">{{ t('hero.cta') }}</router-link>
+          <router-link :to="lp('/pricelist')" class="link-more">{{ t('svc.prices') }}</router-link>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ: questions only, tap to open. -->
+  <section class="section faq-sec">
+    <div class="shell faq-sec__grid">
+      <div class="sec-head faq-sec__head">
+        <h2 v-reveal v-html="t('faq.title')"></h2>
+        <p v-reveal="80" class="lede">{{ t('faq.sub') }}</p>
+      </div>
+      <FaqList />
     </div>
   </section>
 
@@ -137,8 +211,10 @@
 import { computed, onMounted } from 'vue'
 import InstagramGrid from '../components/InstagramGrid.vue'
 import CtaBand from '../components/CtaBand.vue'
+import FaqList from '../components/FaqList.vue'
+import TestimonialList from '../components/TestimonialList.vue'
 import { business, heroImages, instagramUrl } from '../content/site.js'
-import { publicServices } from '@bycarolinecls/shared/services'
+import { generalFrom, rupiah, weddingFrom } from '../content/pricelist.js'
 import { useInstagramFeed } from '../lib/instagram.js'
 import { useI18n } from '../i18n/index.js'
 
@@ -149,49 +225,42 @@ const { t, lp } = useI18n()
 const { items, done, start } = useInstagramFeed({ pageSize: 10 })
 onMounted(start)
 
-// The bundled fallback (items with no permalink) includes the three banner
-// photographs; drop those so the same pictures are not shown twice on one
-// screen. Live Instagram posts are left exactly as they come. Either source
-// is then trimmed to the same ten tiles so the section keeps its shape.
-const heroSrcs = new Set(heroImages.map((h) => h.src))
+const stripImages = [
+  '/portfolio/evening-gold.webp',
+  '/portfolio/traditional-gold.webp',
+  '/portfolio/editorial-waves.webp',
+  '/portfolio/evening-lace.webp',
+]
+
+// The bundled fallback (items with no permalink) includes the banner and
+// intro photographs; drop those so one picture is not shown twice in a row.
+// Live Instagram posts are left exactly as they come.
+const used = new Set([
+  ...heroImages.map((h) => h.src),
+  '/portfolio/traditional-chindian.webp',
+  '/portfolio/bridal-ball-gown.webp',
+  ...stripImages,
+])
 const featured = computed(() =>
-  items.value.filter((it) => it.permalink || !heroSrcs.has(it.src)).slice(0, 10),
+  items.value.filter((it) => it.permalink || !used.has(it.src)).slice(0, 10),
 )
 
-// Every service, not a sample: these cards and the dropdown on /book are the
-// same catalogue, and a visitor should not find options there that the
-// homepage never mentioned. Grouped by category, Wedding first; a category
-// without a picture here still gets a card, so nothing can drop out.
-const GROUP_IMAGES = {
-  Wedding: {
-    src: '/portfolio/bridal-lace-pearls.webp',
+// "From" prices come from the same file as the pricelist page and the PDFs.
+const serviceCards = [
+  {
+    key: 'wedding',
+    from: weddingFrom,
+    image: '/portfolio/bridal-lace-pearls.webp',
     alt: 'Bridal makeup with a lace bodice, pearls and a luminous base',
   },
-  Makeup: {
-    src: '/portfolio/traditional-kebaya.webp',
+  {
+    key: 'general',
+    from: generalFrom,
+    image: '/portfolio/traditional-kebaya.webp',
     alt: 'Kebaya makeup in soft daylight with a satin skin finish',
   },
-}
-const ORDER = ['Wedding', 'Makeup']
-const serviceGroups = (() => {
-  const all = publicServices()
-  const cats = [...new Set(all.map((s) => s.category))].sort(
-    (a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99),
-  )
-  return cats.map((category) => ({
-    category,
-    image: GROUP_IMAGES[category] ?? GROUP_IMAGES.Makeup,
-    items: all.filter((s) => s.category === category),
-  }))
-})()
+]
 
-// translate() returns the key itself when neither language has it, so a new
-// category shows its raw name rather than "services.group.X".
-const groupLabel = (cat) => {
-  const key = `services.group.${cat}`
-  const label = t(key)
-  return label === key ? cat : label
-}
 </script>
 
 <style scoped>
@@ -397,16 +466,76 @@ const groupLabel = (cat) => {
 
 /* ---------------- intro ---------------- */
 
-.intro {
-  text-align: center;
+.intro__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 7vw, 112px);
+  align-items: center;
 }
+
+/* Two photographs, one stepped down and over the other. */
+.intro__media {
+  position: relative;
+  aspect-ratio: 1 / 1.08;
+}
+.intro__img {
+  position: absolute;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  background: var(--paper-alt);
+}
+.intro__img--a {
+  left: 0;
+  top: 0;
+  width: 64%;
+  aspect-ratio: 4 / 5;
+  object-position: 50% 25%;
+}
+.intro__img--b {
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  aspect-ratio: 4 / 5;
+  object-position: 50% 25%;
+  outline: 8px solid var(--paper);
+}
+
 .intro__heading {
-  font-size: var(--step-hero);
-  max-width: 14ch;
-  margin-inline: auto;
+  font-size: var(--step-h1);
+  max-width: 13ch;
 }
 .intro__body {
-  margin: 28px auto 20px;
+  max-width: 46ch;
+  color: var(--ink-soft);
+  margin: 24px 0 20px;
+}
+.intro__cert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  font-size: var(--text-ui);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.intro__cert-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+
+@media (max-width: 860px) {
+  .intro__grid {
+    grid-template-columns: 1fr;
+  }
+  .intro__media {
+    max-width: 520px;
+    width: 100%;
+    margin-inline: auto;
+  }
 }
 
 /* ---------------- recent work ---------------- */
@@ -423,7 +552,7 @@ const groupLabel = (cat) => {
 
 .empty {
   color: var(--ink-faint);
-  font-size: 14px;
+  font-size: 15px;
   padding: 32px 0;
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
@@ -431,19 +560,20 @@ const groupLabel = (cat) => {
 
 /* ---------------- services ---------------- */
 
+/* Stretch, not start: both cards are the height of the taller one, and the
+   "See prices" link sits on the same line at the foot of each. */
 .services__cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(16px, 2.4vw, 32px);
   max-width: 1080px;
   margin-inline: auto;
-  /* The categories hold different numbers of services; top-aligned cards
-     simply end at different heights instead of the shorter one trailing a
-     band of empty white. */
-  align-items: start;
+  align-items: stretch;
 }
 
 .svc-card {
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
@@ -459,46 +589,74 @@ const groupLabel = (cat) => {
 }
 
 .svc-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   padding: clamp(24px, 3vw, 40px);
+}
+
+.svc-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 10px;
 }
 
 .svc-card__title {
   font-size: var(--step-h3);
-  margin-bottom: 12px;
 }
 
+.svc-card__from {
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.svc-card__from span {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  color: var(--ink-faint);
+}
+
+/* Body face, not the display serif: these are things to read, not titles. */
 .svc-card__list {
   list-style: none;
-  margin: 0;
+  margin: 0 0 20px;
   padding: 0;
+  flex: 1;
 }
 
 .svc-card__list li {
-  font-family: var(--display);
-  font-size: 18px;
-  line-height: 1.3;
-  padding: 14px 0;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  padding: 13px 0 13px 22px;
+  position: relative;
   border-bottom: 1px solid var(--hairline);
+  color: var(--ink-soft);
+}
+.svc-card__list li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.6;
 }
 .svc-card__list li:last-child {
   border-bottom: 0;
-  padding-bottom: 0;
 }
 
-.services__tail {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  margin-top: clamp(36px, 4vw, 56px);
-  text-align: center;
-}
-
-.services__note {
-  color: var(--ink-soft);
-  font-size: var(--text-ui);
-  max-width: 52ch;
-  margin: 0;
+.svc-card__more {
+  align-self: flex-start;
 }
 
 @media (max-width: 760px) {
@@ -506,42 +664,82 @@ const groupLabel = (cat) => {
     grid-template-columns: 1fr;
     max-width: 520px;
   }
-  /* Stacked, two 5:4 photographs alone ran past a full phone screen; a
-     letterbox crop keeps the picture and gives the list the space. */
   .svc-card__img {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10;
     object-position: 50% 30%;
   }
 }
 
-/* ---------------- how booking works ---------------- */
+/* ---------------- photo strip ---------------- */
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.strip img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 50% 25%;
+  background: var(--paper-alt);
+}
+@media (max-width: 760px) {
+  .strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .strip img:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* ---------------- how to book ---------------- */
+
+.steps__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(40px, 7vw, 112px);
+  align-items: center;
+}
+
+.steps__img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 25%;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
 
 .steps__list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(28px, 4vw, 56px);
 }
 
 .step {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 16px;
+  padding: 22px 0;
   border-top: 1px solid var(--hairline);
-  padding-top: 24px;
 }
 
 .step__num {
-  display: block;
-  font-family: var(--display);
-  font-size: clamp(3.2rem, 5vw, 4.5rem);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.9rem;
   line-height: 1;
-  color: var(--ink-faint);
-  margin-bottom: 20px;
+  color: var(--accent);
 }
 
 .step__title {
-  font-size: var(--step-h3);
-  margin-bottom: 10px;
+  font-family: var(--body);
+  font-size: clamp(18px, 1rem + 0.3vw, 21px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  margin-bottom: 6px;
 }
 
 .step__body {
@@ -549,33 +747,49 @@ const groupLabel = (cat) => {
   margin: 0;
 }
 
-@media (max-width: 760px) {
-  /* One column on a phone: the numeral moves beside the title instead of
-     standing on its own line above it, which keeps the sequence readable
-     at roughly half the height. */
-  .steps__list {
+.steps__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 32px;
+}
+
+@media (max-width: 860px) {
+  .steps__grid {
     grid-template-columns: 1fr;
-    gap: 22px;
+  }
+  .steps__img {
+    aspect-ratio: 16 / 11;
   }
   .step {
-    display: grid;
-    grid-template-columns: 30px 1fr;
-    column-gap: 10px;
-    align-items: baseline;
-    padding-top: 18px;
-  }
-  /* Row 1 only, so it shares the title's baseline; the body drops into
-     column 2 underneath. */
-  .step__num {
-    font-size: 40px;
-    margin-bottom: 0;
-  }
-  .step__title {
-    margin-bottom: 6px;
-  }
-  .step__body {
-    grid-column: 2;
+    grid-template-columns: 44px 1fr;
   }
 }
 
+/* ---------------- FAQ ---------------- */
+
+.faq-sec__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+
+.faq-sec__head .lede {
+  max-width: 24ch;
+}
+
+@media (min-width: 861px) {
+  .faq-sec__head {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+@media (max-width: 860px) {
+  .faq-sec__grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

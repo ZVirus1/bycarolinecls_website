@@ -7,6 +7,7 @@ import { PAGES, SEO } from '../i18n/seo.js'
 const VIEWS = {
   home: () => import('../views/HomeView.vue'),
   portfolio: () => import('../views/PortfolioView.vue'),
+  pricelist: () => import('../views/PricelistView.vue'),
   about: () => import('../views/AboutView.vue'),
   book: () => import('../views/BookView.vue'),
 }
@@ -30,11 +31,10 @@ const localised = LOCALES.flatMap((locale) =>
 const routes = [
   ...localised,
 
-  // Prices are no longer published. Kept so old links, printed material and
-  // search results still land somewhere useful. The real 301 is in _redirects
-  // - this only catches in-app navigation.
-  { path: '/pricing', redirect: '/book' },
-  { path: '/id/pricing', redirect: '/id/book' },
+  // The old URL. The real 301 is in _redirects - this only catches in-app
+  // navigation.
+  { path: '/pricing', redirect: '/pricelist' },
+  { path: '/id/pricing', redirect: '/id/pricelist' },
 
   {
     path: '/id/:pathMatch(.*)*',

@@ -1,78 +1,141 @@
 <template>
+  <!-- Portrait beside the story. -->
   <section class="section about">
-    <div class="shell">
-      <div class="about__hero" :class="{ 'about__hero--solo': !aboutImage }">
-        <!-- Her portrait once there is one. Until then no panel at all, on any
-             viewport: a beige 4:5 box holding only the wordmark read as an
-             image that failed to load, and was the third wordmark in view.
-             Never a portfolio photo in its place either: those are clients,
-             and beside "Hello, I'm Caroline" one would read as her. Without
-             the photo the page is a single editorial column instead. -->
-        <figure v-if="aboutImage" class="about__media" v-reveal>
-          <img
-            :src="aboutImage"
-            alt="Caroline, bridal makeup artist"
-            width="900"
-            height="1125"
-            fetchpriority="high"
-          />
-        </figure>
+    <div class="shell about__hero">
+      <!-- Her portrait once aboutImage is set in content/site.js. Until then a
+           framed panel in her own type says one is coming - never a client's
+           photo, which beside "About Caroline" would read as her. -->
+      <figure v-reveal class="about__media" :class="{ 'is-empty': !aboutImage }">
+        <img
+          v-if="aboutImage"
+          :src="aboutImage"
+          :alt="`${business.artist}, makeup artist in Medan`"
+          width="900"
+          height="1125"
+          fetchpriority="high"
+        />
+        <figcaption v-else class="about__soon">
+          <img :src="logo" alt="" class="about__soon-logo" width="756" height="325" />
+          <span>{{ t('about.portraitSoon') }}</span>
+        </figcaption>
+      </figure>
 
-        <div class="about__text">
-          <p class="eyebrow" v-reveal>{{ t('about.eyebrow') }}</p>
-          <h1 class="about__title" v-reveal="60">
-            {{ t('about.title', { artist: business.artist }) }}
-          </h1>
-          <p class="about__lead" v-reveal="120">{{ t('about.lead') }}</p>
-          <p v-for="k in ['about.p1', 'about.p2']" :key="k" class="about__para" v-reveal="180">
-            {{ t(k) }}
-          </p>
-          <div class="about__ctas" v-reveal="240">
-            <router-link :to="lp('/book')" class="btn">{{ t('about.book') }}</router-link>
-            <router-link :to="lp('/portfolio')" class="link-more">{{
-              t('about.portfolioCta')
-            }}</router-link>
-          </div>
+      <div class="about__text">
+        <p v-reveal class="eyebrow">{{ t('about.eyebrow') }}</p>
+        <h1 v-reveal="60" class="about__title">
+          {{ t('about.title', { artist: business.artist }) }}
+        </h1>
+        <p v-reveal="120" class="about__lead">{{ t('about.lead') }}</p>
+        <p
+          v-for="(k, i) in ['about.p1', 'about.p2', 'about.p3']"
+          :key="k"
+          v-reveal="160 + i * 40"
+          class="about__para"
+        >
+          {{ t(k) }}
+        </p>
+        <div v-reveal="280" class="about__ctas">
+          <router-link :to="lp('/book')" class="btn">{{ t('about.book') }}</router-link>
+          <router-link :to="lp('/portfolio')" class="link-more">{{
+            t('about.portfolioCta')
+          }}</router-link>
         </div>
-      </div>
-
-      <!-- The page's contact points, closing the page rather than a sidebar
-           competing with the copy. Still a description list: each card is one
-           dt/dd pair. The wrapper is a size container: wide (the two-column
-           layout on desktop) they are a strip of three cards; narrow (a phone,
-           or the single text column) one grouped card of rows. -->
-      <div class="contact-wrap" :class="{ 'contact-wrap--solo': !aboutImage }">
-      <dl class="contact">
-        <div class="contact__card" v-reveal>
-          <dt>{{ t('about.basedIn') }}</dt>
-          <dd>{{ business.location }}</dd>
-        </div>
-        <div class="contact__card" v-reveal="80">
-          <dt>{{ t('about.enquiries') }}</dt>
-          <dd><a :href="waHref">WhatsApp</a></dd>
-        </div>
-        <div class="contact__card" v-reveal="160">
-          <dt>Instagram</dt>
-          <dd>
-            <a :href="socials[0].href" target="_blank" rel="noopener noreferrer">@bycarolinecls</a>
-          </dd>
-        </div>
-      </dl>
       </div>
     </div>
   </section>
+
+  <!-- Where she trained. -->
+  <section class="section section--alt certs">
+    <div class="shell">
+      <div class="sec-head sec-head--center">
+        <h2 v-reveal v-html="t('about.certTitle')"></h2>
+        <p v-reveal="80" class="lede">{{ t('about.certNote') }}</p>
+      </div>
+      <ul class="certs__list">
+        <li v-for="n in 3" :key="n" v-reveal="n * 90" class="cert">
+          <span class="cert__num" aria-hidden="true">0{{ n }}</span>
+          <span class="cert__place">{{ t(`about.cert.${n}`) }}</span>
+          <span class="cert__seal" aria-hidden="true">✦</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- A strip of work. -->
+  <section class="strip" aria-hidden="true">
+    <img
+      v-for="(src, i) in stripImages"
+      :key="src"
+      v-reveal="i * 70"
+      :src="src"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </section>
+
+  <!-- Where to find her: location, WhatsApp, Instagram, TikTok. No phone
+       line and no email, by choice. -->
+  <section class="section">
+    <div class="shell">
+      <div class="sec-head sec-head--center">
+        <h2 v-reveal>{{ t('about.findMe') }}</h2>
+      </div>
+      <ul class="find">
+        <li v-reveal class="find__card">
+          <span class="find__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
+              <circle cx="12" cy="9.5" r="2.5" />
+            </svg>
+          </span>
+          <span class="find__label">{{ t('about.location') }}</span>
+          <span class="find__value">{{ business.location }}</span>
+        </li>
+        <li v-for="(s, i) in socials" :key="s.label" v-reveal="(i + 1) * 80">
+          <a
+            :href="s.icon === 'whatsapp' ? waHref : s.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="find__card find__card--link"
+          >
+            <span class="find__icon" aria-hidden="true"><SocialIcon :name="s.icon" :size="22" /></span>
+            <span class="find__label">{{ s.label }}</span>
+            <span class="find__value">{{ s.icon === 'whatsapp' ? t('soon.whatsapp') : '@bycarolinecls' }}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand :images="ctaImages" />
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import CtaBand from '../components/CtaBand.vue'
+import SocialIcon from '../components/SocialIcon.vue'
+import logo from '../assets/logo.svg'
 import { aboutImage, business, socials } from '../content/site.js'
 import { useI18n } from '../i18n/index.js'
 import { whatsappLink, enquiryMessage } from '../lib/whatsapp.js'
 
 const { t, lp, locale } = useI18n()
-// The prefilled WhatsApp text follows the page, so an Indonesian visitor does
-// not land in a chat that opens in English.
+// The prefilled WhatsApp text follows the page's language.
 const waHref = computed(() => whatsappLink(enquiryMessage({ locale: locale.value })))
+
+const ctaImages = [
+  '/portfolio/traditional-indian.webp',
+  '/portfolio/bridal-lace-pearls.webp',
+  '/portfolio/evening-gold.webp',
+]
+
+const stripImages = [
+  '/portfolio/evening-velvet.webp',
+  '/portfolio/bridal-feather.webp',
+  '/portfolio/traditional-kebaya.webp',
+  '/portfolio/editorial-monochrome.webp',
+]
 </script>
 
 <style scoped>
@@ -80,11 +143,10 @@ const waHref = computed(() => whatsappLink(enquiryMessage({ locale: locale.value
   padding-top: clamp(40px, 6vw, 96px);
 }
 
-/* ---- with a portrait: photo beside the copy ---- */
 .about__hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(40px, 6vw, 96px);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(40px, 7vw, 112px);
   align-items: center;
 }
 
@@ -94,34 +156,58 @@ const waHref = computed(() => whatsappLink(enquiryMessage({ locale: locale.value
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--paper-alt);
-  isolation: isolate;
 }
-
 .about__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+/* The empty frame: a quiet, deliberate panel, not a broken image. */
+.about__media.is-empty {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 90% at 30% 20%, #fff 0%, transparent 60%),
+    linear-gradient(160deg, #efe8de, #e4d9ca);
+  outline: 1px solid var(--hairline);
+  outline-offset: -14px;
+}
+.about__soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--ink-soft);
+}
+.about__media .about__soon-logo {
+  width: min(220px, 60%);
+  height: auto;
+  opacity: 0.75;
+}
+
 .about__title {
-  font-size: var(--step-h1);
-  margin-bottom: clamp(20px, 2.4vw, 32px);
+  font-size: var(--step-hero);
+  margin-bottom: clamp(18px, 2vw, 28px);
 }
 
 .about__lead {
-  font-family: var(--display);
-  font-size: var(--step-h3);
-  line-height: 1.3;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--step-lede);
+  line-height: 1.35;
   color: var(--ink);
-  max-width: 30ch;
+  max-width: 28ch;
   margin: 0 0 24px;
-  text-wrap: balance;
 }
 
 .about__para {
   max-width: var(--measure);
   color: var(--ink-soft);
-  margin: 0 0 18px;
+  margin: 0 0 16px;
 }
 
 .about__ctas {
@@ -132,170 +218,139 @@ const waHref = computed(() => whatsappLink(enquiryMessage({ locale: locale.value
   margin-top: 32px;
 }
 
-/* ---- without one: a single editorial column ----
-   Centred on the page, text set left, as an article would be. The type does
-   the work the photo would have: the headline at hero size and the lead a
-   step up, so at 1440 the column reads as a composed page, not a gap. */
-.about__hero--solo {
-  display: block;
-  max-width: 760px;
-  margin-inline: auto;
+@media (max-width: 860px) {
+  .about__hero {
+    grid-template-columns: 1fr;
+  }
+  .about__media {
+    max-width: 460px;
+    width: 100%;
+  }
 }
 
-.about__hero--solo .about__title {
-  font-size: var(--step-hero);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-  margin-bottom: clamp(24px, 3vw, 40px);
-}
-
-.about__hero--solo .about__lead {
-  font-size: clamp(1.45rem, 2.5vw, 2.1rem);
-  line-height: 1.28;
-  max-width: 26ch;
-  margin-bottom: clamp(28px, 3vw, 40px);
-}
-
-.about__hero--solo .about__para {
-  font-size: clamp(var(--text-body), 1.3vw, 18px);
-  line-height: 1.65;
-}
-
-.about__hero--solo .about__ctas {
-  margin-top: clamp(32px, 3.5vw, 44px);
-}
-
-/* ---- contact points ---- */
-.contact-wrap {
-  container-type: inline-size;
-  margin-top: clamp(64px, 9vw, 128px);
-}
-
-/* Under the single column: the same width, opened by a hairline so the
-   cards read as the page's close rather than a second section. */
-.contact-wrap--solo {
-  max-width: 760px;
-  margin-inline: auto;
-  margin-top: clamp(56px, 7vw, 96px);
-  padding-top: clamp(40px, 5vw, 64px);
-  border-top: 1px solid var(--hairline);
-}
-
-.contact {
+/* ---------- certifications ---------- */
+.certs__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0;
+  gap: clamp(12px, 2vw, 24px);
 }
-
-.contact__card {
+.cert {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(28px, 3.4vw, 44px);
   background: var(--surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  padding: 28px 28px 24px;
+}
+.cert__num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--accent);
+}
+.cert__place {
+  font-family: var(--display);
+  font-size: var(--step-h2);
+  line-height: 1;
+}
+.cert__seal {
+  position: absolute;
+  right: clamp(24px, 3vw, 36px);
+  top: clamp(24px, 3vw, 36px);
+  color: var(--accent);
+  opacity: 0.5;
+}
+@media (max-width: 700px) {
+  .certs__list {
+    grid-template-columns: 1fr;
+  }
 }
 
-.contact dt {
+/* ---------- strip ---------- */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.strip img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 50% 25%;
+  background: var(--paper-alt);
+}
+@media (max-width: 760px) {
+  .strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .strip img:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* ---------- find me ---------- */
+.find {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+}
+.find > li {
+  display: flex;
+}
+.find__card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 26px 24px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+  color: var(--ink);
+}
+.find__card--link {
+  transition: transform var(--dur-1) var(--ease);
+}
+.find__card--link:hover {
+  transform: translateY(-3px);
+}
+.find__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--paper-alt);
+  color: var(--accent);
+}
+.find__label {
   font-size: var(--micro);
-  font-weight: 500;
   letter-spacing: var(--micro-track);
   text-transform: uppercase;
   color: var(--ink-faint);
-  margin-bottom: 10px;
 }
-
-.contact dd {
-  margin: 0;
-  font-family: var(--display);
-  font-size: var(--step-h3);
-  line-height: 1.25;
+.find__value {
+  font-size: 17px;
+  line-height: 1.4;
 }
-
-/* These two are the page's actual contact points. As bare inline links they
-   were 19px tall - a thumb's worth of box, with the spacing absorbed so the
-   card keeps its rhythm. */
-.contact dd a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-block: -8px;
-  text-decoration: none;
-  transition: color var(--dur-1) var(--ease);
-}
-
-.contact dd a::after {
-  content: '›';
-  font-family: var(--body);
-  margin-left: 6px;
-  color: var(--ink-faint);
-  transition: transform var(--dur-1) var(--ease);
-}
-
-.contact dd a:hover {
-  color: var(--accent);
-}
-
-.contact dd a:hover::after {
-  transform: translateX(2px);
-}
-
-/* Narrow: one grouped card of rows, as in a settings list, rather than three
-   floating boxes. */
-@container (max-width: 820px) {
-  .contact {
-    grid-template-columns: 1fr;
-    gap: 0;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-  }
-
-  .contact__card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    background: none;
-    box-shadow: none;
-    border-radius: 0;
-    padding: 16px 20px;
-    min-height: 64px;
-  }
-
-  .contact__card + .contact__card {
-    border-top: 1px solid var(--hairline);
-  }
-
-  .contact dt {
-    margin: 0;
-  }
-
-  .contact dd {
-    font-family: var(--body);
-    font-size: var(--text-ui);
-    font-weight: 500;
-    text-align: right;
+@media (max-width: 960px) {
+  .find {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
-/* In the wider single column the rows get a little more room and keep the
-   display face for the values, so the close still sounds like the page. */
-@container (min-width: 560px) and (max-width: 820px) {
-  .contact__card {
-    padding: 20px 28px;
-    min-height: 72px;
-  }
-
-  .contact dd {
-    font-family: var(--display);
-    font-size: 1.25rem;
-    font-weight: 400;
-  }
-}
-
-@media (max-width: 860px) {
-  .about__hero {
+@media (max-width: 480px) {
+  .find {
     grid-template-columns: 1fr;
   }
 }

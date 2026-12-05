@@ -12,7 +12,7 @@
         <router-link :to="lp('/portfolio')" class="btn btn--ghost">{{
           t('nav.portfolio')
         }}</router-link>
-        <router-link :to="lp('/book')" class="btn btn--ghost">{{ t('nav.contact') }}</router-link>
+        <router-link :to="lp('/book')" class="btn btn--ghost">{{ t('nav.cta') }}</router-link>
       </div>
     </div>
   </section>

@@ -1,29 +1,29 @@
 <template>
   <FieldPopup
     :display="display"
-    placeholder="dd/mm/yyyy"
+    :placeholder="L.placeholder"
     icon="calendar"
     panel-class="is-sized cal-panel"
     editable
     inputmode="numeric"
-    pick-label="Open the calendar"
+    :pick-label="L.open"
     :disabled="disabled"
     @commit="typed"
   >
     <template #default="{ close }">
       <div class="cal">
         <div class="cal__head">
-          <button type="button" class="cal__nav" aria-label="Previous month" @click="shift(-1)">
+          <button type="button" class="cal__nav" :aria-label="L.prev" @click="shift(-1)">
             <FieldIcon name="chevron-left" :size="13" />
           </button>
           <span class="cal__month">{{ monthLabel }}</span>
-          <button type="button" class="cal__nav" aria-label="Next month" @click="shift(1)">
+          <button type="button" class="cal__nav" :aria-label="L.next" @click="shift(1)">
             <FieldIcon name="chevron-right" :size="13" />
           </button>
         </div>
 
         <div class="cal__dow">
-          <span v-for="d in ['M', 'T', 'W', 'T', 'F', 'S', 'S']" :key="d">{{ d }}</span>
+          <span v-for="(d, i) in L.dow" :key="i">{{ d }}</span>
         </div>
 
         <div class="cal__grid">
@@ -44,8 +44,8 @@
         </div>
 
         <div class="cal__foot">
-          <button type="button" class="cal__link" @click="pick(todayIso, close)">Today</button>
-          <button type="button" class="cal__link" @click="pick('', close)">Clear</button>
+          <button type="button" class="cal__link" @click="pick(todayIso, close)">{{ L.today }}</button>
+          <button type="button" class="cal__link" @click="pick('', close)">{{ L.clear }}</button>
         </div>
       </div>
     </template>
@@ -61,7 +61,33 @@ const props = defineProps({
   /** YYYY-MM-DD */
   modelValue: { type: String, default: '' },
   disabled: Boolean,
+  /** 'en' (default, what the admin uses) or 'id'. Optional and additive. */
+  locale: { type: String, default: 'en' },
 })
+
+const STRINGS = {
+  en: {
+    placeholder: 'dd/mm/yyyy',
+    open: 'Open the calendar',
+    prev: 'Previous month',
+    next: 'Next month',
+    dow: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+    today: 'Today',
+    clear: 'Clear',
+    intl: 'en-GB',
+  },
+  id: {
+    placeholder: 'hh/bb/tttt',
+    open: 'Buka kalender',
+    prev: 'Bulan sebelumnya',
+    next: 'Bulan berikutnya',
+    dow: ['S', 'S', 'R', 'K', 'J', 'S', 'M'],
+    today: 'Hari ini',
+    clear: 'Hapus',
+    intl: 'id-ID',
+  },
+}
+const L = computed(() => STRINGS[props.locale] ?? STRINGS.en)
 const emit = defineEmits(['update:modelValue'])
 
 const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
@@ -86,7 +112,7 @@ const display = computed(() => {
 })
 
 const monthLabel = computed(() =>
-  new Date(cursor.value.y, cursor.value.m - 1, 1).toLocaleDateString('en-GB', {
+  new Date(cursor.value.y, cursor.value.m - 1, 1).toLocaleDateString(L.value.intl, {
     month: 'long',
     year: 'numeric',
   }),

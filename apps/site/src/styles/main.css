@@ -49,23 +49,29 @@
   /* type */
   --display: 'Roxborough CF', 'Roxborough Fallback', Georgia, 'Times New Roman', serif;
   --body:
-    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    'Jost', 'Futura', 'Avenir Next', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* The third voice: an italic serif for ledes, quotes and accent words. It
+     is never used for anything you have to read quickly (labels, buttons). */
+  --serif: 'Cormorant Garamond', 'Cormorant', Garamond, Georgia, serif;
 
-  --step-hero: clamp(2.6rem, 6vw, 5rem);
-  --step-h1: clamp(2.4rem, 5vw, 4rem);
-  --step-h2: clamp(2rem, 4.2vw, 3.5rem);
-  --step-h3: clamp(1.3rem, 2vw, 1.65rem);
-  --step-lede: clamp(1.1rem, 1.45vw, 1.3rem);
-  --text-body: 17px;
-  --text-ui: 15px;
-  --text-small: 13px;
+  /* Headings come down a step and the text comes up two, so a heading and
+     the paragraph under it read as one composition rather than a shout and
+     a whisper. */
+  --step-hero: clamp(2.5rem, 5.4vw, 4.5rem);
+  --step-h1: clamp(2.3rem, 4.4vw, 3.6rem);
+  --step-h2: clamp(1.95rem, 3.5vw, 3rem);
+  --step-h3: clamp(1.35rem, 1.9vw, 1.6rem);
+  --step-lede: clamp(1.35rem, 1.9vw, 1.7rem);
+  --text-body: clamp(17px, 0.9rem + 0.25vw, 19px);
+  --text-ui: 16px;
+  --text-small: 14px;
 
   /* The site's small uppercase voice, now for eyebrows only. Everything else
      that used to wear it (nav, buttons, footer, form labels) is sentence case
      at --text-ui, which is calmer and roughly a third narrower - the
      Indonesian labels especially. */
-  --micro: 12px;
-  --micro-track: 0.16em;
+  --micro: 13px;
+  --micro-track: 0.2em;
 
   --measure: 60ch;
   --gutter: clamp(20px, 5vw, 64px);
@@ -115,8 +121,9 @@ body {
   color: var(--ink);
   font-family: var(--body);
   font-size: var(--text-body);
-  line-height: 1.55;
-  letter-spacing: -0.006em;
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0.005em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -208,8 +215,19 @@ html.menu-open {
 .lede {
   max-width: var(--measure);
   color: var(--ink-soft);
+  font-family: var(--serif);
+  font-style: italic;
   font-size: var(--step-lede);
-  line-height: 1.5;
+  line-height: 1.4;
+}
+
+/* An accent word inside a heading: <h2>Real <em>brides</em></h2>. */
+h1 em,
+h2 em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 /* A section's title block: big heading, one quiet line under it. */
@@ -252,10 +270,10 @@ html.menu-open {
   min-height: 44px;
   font-family: var(--body);
   font-size: var(--text-ui);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
   line-height: 1.2;
-  padding: 12px 24px;
+  padding: 12px 26px;
   border: 1px solid var(--ink);
   border-radius: var(--radius-pill);
   background: var(--ink);

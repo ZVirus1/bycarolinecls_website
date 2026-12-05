@@ -29,7 +29,15 @@ import { fileURLToPath } from 'node:url'
 import { LOCALES, localePath } from '../src/i18n/paths.js'
 import { ORIGIN, PAGES, SEO, alternatesFor, jsonLd, ogImage } from '../src/i18n/seo.js'
 import { translate } from '../src/i18n/paths.js'
-import { publicServices } from '../../../packages/shared/services.js'
+import { generalGroups, weddingPackages } from '../src/content/pricelist.js'
+
+// Every priced item, for the structured data.
+const offers = () => [
+  ...weddingPackages.map((p) => ({ name: p.name, price: p.price, category: 'Wedding' })),
+  ...generalGroups.flatMap((g) =>
+    g.items.map((i) => ({ name: `${g.title}: ${i.name}`, price: i.price, category: 'Makeup' })),
+  ),
+]
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '../../../dist')
 const COMING_SOON = process.env.VITE_SITE_MODE === 'coming-soon'
@@ -84,7 +92,7 @@ function head({ locale, key, path, notFound }) {
     `<meta name="twitter:description" content="${esc(meta.description)}" />`,
     `<meta name="twitter:image" content="${img}" />`,
     '',
-    `<script type="application/ld+json">${JSON.stringify(jsonLd(locale, publicServices()))}</script>`,
+    `<script type="application/ld+json">${JSON.stringify(jsonLd(locale, offers()))}</script>`,
   ]
 
   if (COMING_SOON) tags.unshift('<meta name="robots" content="noindex, nofollow" />')

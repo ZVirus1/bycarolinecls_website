@@ -1,68 +1,138 @@
 <template>
-  <section class="section">
+  <section class="section book-sec">
     <div class="shell book">
-      <div v-reveal class="book__intro">
-        <h1 class="page-title">{{ t('book.title') }}</h1>
-        <p class="lede">{{ t('book.note') }}</p>
+      <div class="book__intro">
+        <p v-reveal class="eyebrow">{{ t('book.eyebrow') }}</p>
+        <h1 v-reveal="60" class="page-title" v-html="t('book.title')"></h1>
+        <p v-reveal="120" class="lede">{{ t('book.note') }}</p>
+        <router-link v-reveal="160" :to="lp('/pricelist')" class="link-more">{{
+          t('book.pricesLink')
+        }}</router-link>
       </div>
 
-      <!-- One form, not two. Prices and dates used to be separate routes, but
-           they are the same conversation: whether the message asks for the
-           pricelist or about a date is decided by whether a date was picked,
-           not by which button was pressed. -->
-      <form v-reveal="120" class="book__form" @submit.prevent>
-        <!-- The shared controls do not forward attributes to their button or
-             input (they land on the wrapper div), so a label cannot point at
-             the control itself. Naming the group is the most this page can
-             do without changing the shared components. -->
-        <div class="field" role="group" aria-labelledby="book-service-label">
-          <span id="book-service-label" class="field__label">{{ t('book.service') }}</span>
-          <BaseSelect
-            v-model="service"
-            :options="serviceOptions"
-            :placeholder="t('book.servicePlaceholder')"
+      <!-- Caroline's own booking form ("WAJIB ISI FORM DENGAN LENGKAP"):
+           Nama, Tanggal, Alamat, Jam harus READY, Acara, No telp, Instagram.
+           Every field but Instagram is required. On send it opens WhatsApp
+           with the form written out in her exact format. -->
+      <form v-reveal="120" class="book__form" novalidate @submit.prevent="send">
+        <div class="field" :class="{ 'is-bad': bad('name') }">
+          <label for="bk-name" class="field__label">{{ t('book.name') }}</label>
+          <input
+            id="bk-name"
+            v-model="form.name"
+            class="input"
+            type="text"
+            autocomplete="name"
+            required
+            :aria-invalid="bad('name') || null"
+            aria-describedby="bk-name-err"
           />
+          <p v-if="bad('name')" id="bk-name-err" class="field__err">{{ t('book.required') }}</p>
         </div>
 
-        <div class="field" role="group" aria-labelledby="book-date-label">
-          <span id="book-date-label" class="field__label">{{ t('book.date') }}</span>
-          <BaseDate v-model="date" />
+        <div class="field-row">
+          <div class="field" :class="{ 'is-bad': bad('date') }" role="group" aria-labelledby="bk-date-l">
+            <span id="bk-date-l" class="field__label">{{ t('book.date') }}</span>
+            <BaseDate v-model="form.date" :locale="locale" />
+            <p v-if="bad('date')" class="field__err">{{ t('book.required') }}</p>
+          </div>
+
+          <div class="field" :class="{ 'is-bad': bad('ready') }" role="group" aria-labelledby="bk-ready-l">
+            <span id="bk-ready-l" class="field__label">{{ t('book.ready') }}</span>
+            <BaseTime v-model="form.ready" :locale="locale" />
+            <p v-if="bad('ready')" class="field__err">{{ t('book.required') }}</p>
+          </div>
         </div>
 
-        <div class="field" role="group" aria-labelledby="book-time-label">
-          <span id="book-time-label" class="field__label">{{ t('book.time') }}</span>
-          <BaseTime v-model="time" />
+        <div class="field" :class="{ 'is-bad': bad('event') }" role="group" aria-labelledby="bk-event-l">
+          <span id="bk-event-l" class="field__label">{{ t('book.event') }}</span>
+          <BaseSelect
+            v-model="form.event"
+            :options="eventOptions"
+            :placeholder="t('book.eventPlaceholder')"
+          />
+          <p v-if="bad('event')" class="field__err">{{ t('book.required') }}</p>
         </div>
 
-        <a :href="waHref" target="_blank" rel="noopener noreferrer" class="btn btn--lg book__go">
+        <div class="field" :class="{ 'is-bad': bad('address') }">
+          <label for="bk-address" class="field__label">{{ t('book.address') }}</label>
+          <textarea
+            id="bk-address"
+            v-model="form.address"
+            class="input input--area"
+            rows="2"
+            autocomplete="street-address"
+            required
+            :placeholder="t('book.addressHint')"
+            :aria-invalid="bad('address') || null"
+          ></textarea>
+          <p v-if="bad('address')" class="field__err">{{ t('book.required') }}</p>
+        </div>
+
+        <div class="field-row">
+          <div class="field" :class="{ 'is-bad': bad('phone') }">
+            <label for="bk-phone" class="field__label">{{ t('book.phone') }}</label>
+            <input
+              id="bk-phone"
+              v-model="form.phone"
+              class="input"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="08…"
+              required
+              :aria-invalid="bad('phone') || null"
+            />
+            <p v-if="bad('phone')" class="field__err">{{ t('book.required') }}</p>
+          </div>
+
+          <div class="field">
+            <label for="bk-ig" class="field__label"
+              >{{ t('book.instagram') }}
+              <span class="field__opt">({{ t('book.optional') }})</span></label
+            >
+            <div class="input-wrap">
+              <span class="input-wrap__at" aria-hidden="true">@</span>
+              <input
+                id="bk-ig"
+                v-model="form.instagram"
+                class="input input--at"
+                type="text"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+              />
+            </div>
+          </div>
+        </div>
+
+        <p v-if="tried && !valid" class="book__missing" role="alert">{{ t('book.missing') }}</p>
+
+        <button type="submit" class="btn btn--lg book__go">
           <SocialIcon name="whatsapp" :size="19" />
           {{ t('book.submit') }}
-        </a>
+        </button>
 
-        <!-- What WhatsApp will open with, word for word, so nobody is
-             surprised by the jump to another app. Collapsed: it is reassurance
-             for those who want it, not a step for everyone. -->
+        <!-- What WhatsApp will open with, word for word. -->
         <details class="book__preview">
           <summary>{{ t('book.preview') }}</summary>
           <p class="book__bubble">{{ message }}</p>
         </details>
-
-        <!-- No footnote under the card. 'book.footnote' said again what the
-             steps beside it already say ("WhatsApp opens with your message
-             ready" is step 1, "nothing is booked until we've talked" is step
-             3), so the page said both twice. The steps carry them once; the
-             key stays in messages.js for now and is unused. -->
       </form>
 
-      <!-- Below the card on mobile: the form is what people came for, so it
-           should be one short scroll away, and the steps read as the "what
-           happens next" after it. Beside the intro on desktop, where there is
-           room for both. -->
-      <div v-reveal="200" class="book__steps">
-        <p class="eyebrow">{{ t('steps.title') }}</p>
+      <div class="book__steps">
+        <img
+          v-reveal
+          src="/portfolio/bridal-lace-pearls.webp"
+          alt=""
+          class="book__img"
+          loading="lazy"
+          decoding="async"
+        />
+        <p v-reveal class="eyebrow">{{ t('steps.title') }}</p>
         <ol class="steps">
-          <li v-for="n in 3" :key="n" class="step">
-            <span class="step__num" aria-hidden="true">{{ n }}</span>
+          <li v-for="n in 4" :key="n" v-reveal="n * 60" class="step">
+            <span class="step__num" aria-hidden="true">0{{ n }}</span>
             <div>
               <h2 class="step__title">{{ t(`steps.${n}.title`) }}</h2>
               <p class="step__body">{{ t(`steps.${n}.body`) }}</p>
@@ -75,76 +145,95 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import BaseDate from '@bycarolinecls/shared/ui/BaseDate.vue'
 import BaseSelect from '@bycarolinecls/shared/ui/BaseSelect.vue'
 import BaseTime from '@bycarolinecls/shared/ui/BaseTime.vue'
 import SocialIcon from '../components/SocialIcon.vue'
 import { useI18n } from '../i18n/index.js'
-import { publicServices } from '@bycarolinecls/shared/services'
-import { whatsappLink, enquiryMessage } from '../lib/whatsapp.js'
+import { bookingMessage, whatsappLink } from '../lib/whatsapp.js'
 
-const { t, locale } = useI18n()
+const { t, lp, locale } = useI18n()
 
-const service = ref('')
-const date = ref('')
-const time = ref('')
+const form = reactive({
+  name: '',
+  date: '',
+  address: '',
+  ready: '',
+  event: '',
+  phone: '',
+  instagram: '',
+})
 
-// Same list the homepage names, so what is advertised and what can be asked
-// for never drift apart. The blank option is how a chosen service is undone.
-// Service names stay in English in both languages: they are the trade terms
-// Caroline uses on the pricelist and the admin turns into invoice lines.
-const serviceOptions = computed(() => [
-  { value: '', label: t('book.servicePlaceholder') },
-  // Wedding services first, as the homepage lists them; the catalogue order is
-  // the admin's invoice order and stays as it is there.
-  ...[...publicServices()]
-    .sort((a, b) => (a.category === 'Wedding' ? 0 : 1) - (b.category === 'Wedding' ? 0 : 1))
-    .map((s) => ({ value: s.description, label: s.description })),
+// The pricelist's packages and event types, in her trade words (identical in
+// both languages, as on the PDFs). The value is what lands after "Acara :".
+const eventOptions = computed(() => [
+  { value: 'Wedding Day (Half Day)', label: 'Wedding Day · Half Day' },
+  { value: 'Wedding Day (Full Day)', label: 'Wedding Day · Full Day' },
+  { value: 'Wedding Day (Half Day 2x)', label: 'Wedding Day · Half Day 2×' },
+  { value: 'Engagement / Sangjit', label: 'Engagement · Sangjit' },
+  { value: 'Holy Matrimony', label: 'Holy Matrimony' },
+  { value: 'Party', label: 'Party', rule: true },
+  { value: 'Sister / Bridesmaid', label: 'Sister · Bridesmaid' },
+  { value: 'Graduation', label: 'Graduation' },
+  { value: 'Mom / Mature', label: 'Mom · Mature' },
+  { value: t('book.eventOther'), label: t('book.eventOther'), rule: true },
 ])
 
-// Built once: the preview shows exactly the text the link carries.
-const message = computed(() =>
-  enquiryMessage({
-    service: service.value,
-    date: date.value,
-    time: time.value,
-    locale: locale.value,
-  }),
-)
+const REQUIRED = ['name', 'date', 'ready', 'event', 'address', 'phone']
+const tried = ref(false)
+const missing = computed(() => REQUIRED.filter((k) => !String(form[k]).trim()))
+const valid = computed(() => missing.value.length === 0)
+const bad = (k) => tried.value && missing.value.includes(k)
 
-const waHref = computed(() => whatsappLink(message.value))
+// Built once: the preview shows exactly the text the link carries.
+const message = computed(() => bookingMessage(form, locale.value))
+
+function send() {
+  tried.value = true
+  if (!valid.value) {
+    // Take the visitor to the first empty field.
+    const first = missing.value[0]
+    document
+      .querySelector(`.field.is-bad, #bk-${first}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    return
+  }
+  window.open(whatsappLink(message.value), '_blank', 'noopener')
+}
 </script>
 
 <style scoped>
-/* ---------- layout ---------- */
+.book-sec {
+  padding-top: clamp(40px, 6vw, 88px);
+}
 
+/* ---------- layout ---------- */
 .book {
-  max-width: 1160px;
+  max-width: 1200px;
   display: grid;
-  /* minmax(0, ...) or the single phone column grows to fit the form and
-     eats the right-hand gutter at 320px. */
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(32px, 5vw, 48px);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .book {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 540px);
     grid-template-areas:
       'intro form'
       'steps form';
     grid-template-rows: auto 1fr;
-    column-gap: clamp(48px, 6vw, 88px);
-    row-gap: 48px;
+    column-gap: clamp(48px, 6vw, 96px);
+    row-gap: 40px;
     align-items: start;
   }
   .book__intro {
     grid-area: intro;
-    padding-top: 8px;
   }
   .book__form {
     grid-area: form;
+    position: sticky;
+    top: 84px;
   }
   .book__steps {
     grid-area: steps;
@@ -153,33 +242,23 @@ const waHref = computed(() => whatsappLink(message.value))
 
 .page-title {
   font-size: var(--step-h1);
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
   margin: 0 0 20px;
 }
 
 .book__intro .lede {
-  margin: 0;
-  max-width: 34ch;
+  margin: 0 0 12px;
+  max-width: 32ch;
 }
 
 /* ---------- the card ---------- */
-
-/* The softer field variant lives here and only here; main.css keeps the
-   admin-matching defaults for everything else. 16px text so iOS Safari does
-   not zoom into a field on focus. --fp-font/--fp-ls: the shared controls
-   fall back to the display serif for values, placeholders and options, which
-   under Inter labels read as a second form kit; this card sets them in the
-   body face instead (the admin does the same through the same hooks). */
 .book__form {
   --fp-font: var(--body);
-  --fp-ls: 0;
+  --fp-ls: 0.01em;
   --fp-h: 52px;
   --fp-fs: 16px;
   --fp-pad: 13px 16px;
   --field-radius: 12px;
-  --field-border: rgb(29 29 29 / 0.14);
+  --field-border: rgb(29 29 29 / 0.16);
 
   background: var(--surface);
   border-radius: var(--radius-lg);
@@ -189,18 +268,107 @@ const waHref = computed(() => whatsappLink(message.value))
 
 .field {
   margin-bottom: 20px;
+  min-width: 0;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  /* A label that wraps (the Indonesian "ready" one does) must not push its
+     field below its neighbour's. */
+  align-items: end;
+}
+
+@media (max-width: 520px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 .field__label {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1.3;
+  letter-spacing: 0.01em;
   color: var(--ink);
   margin-bottom: 8px;
 }
 
-/* A wider, softer ring than the shared default, to match the larger field. */
+.field__opt {
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: var(--fp-h);
+  padding: var(--fp-pad);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  transition:
+    border-color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease);
+}
+
+.input--area {
+  resize: vertical;
+  min-height: 84px;
+}
+
+.input::placeholder {
+  color: var(--ink-faint);
+  opacity: 0.8;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px rgb(29 29 29 / 0.08);
+}
+
+.input-wrap {
+  position: relative;
+}
+.input-wrap__at {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+.input--at {
+  padding-left: 34px;
+}
+
+/* Missing fields: a red edge and a short note. */
+.is-bad .input,
+.is-bad :deep(.fp__trigger),
+.is-bad :deep(.fp__field) {
+  border-color: #b4412f;
+}
+.field__err {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #a63a2a;
+}
+.book__missing {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8ece8;
+  color: #8f3121;
+  font-size: 15px;
+}
+
 .book__form :deep(.fp__trigger:focus-visible),
 .book__form :deep(.fp__trigger.is-open),
 .book__form :deep(.fp__field:focus-within),
@@ -214,43 +382,35 @@ const waHref = computed(() => whatsappLink(message.value))
   border-color: var(--hairline);
 }
 
-/* The button takes the field radius, not the site's pill. In a column of
-   12px boxes a pill reads as a different kit dropped in at the bottom; at the
-   same radius the fields and the button read as one form. */
 .book__go {
   width: 100%;
   margin-top: 8px;
   border-radius: var(--field-radius);
   gap: 10px;
 }
-
 .book__go:active {
   transform: scale(0.99);
 }
 
 /* ---------- message preview ---------- */
-
 .book__preview {
   margin-top: 18px;
 }
-
 .book__preview summary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 32px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--accent);
   cursor: pointer;
   list-style: none;
   border-radius: 6px;
 }
-
 .book__preview summary::-webkit-details-marker {
   display: none;
 }
-
 .book__preview summary::after {
   content: '';
   width: 6px;
@@ -260,16 +420,9 @@ const waHref = computed(() => whatsappLink(message.value))
   transform: translateY(-2px) rotate(45deg);
   transition: transform var(--dur-1) var(--ease);
 }
-
 .book__preview[open] summary::after {
   transform: translateY(1px) rotate(225deg);
 }
-
-.book__preview summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .book__bubble {
   white-space: pre-line;
   margin: 10px 0 0;
@@ -277,69 +430,62 @@ const waHref = computed(() => whatsappLink(message.value))
   background: #e8efe4;
   color: var(--ink);
   border-radius: 16px 16px 4px 16px;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
   overflow-wrap: anywhere;
-  animation: bubble-in var(--dur-2) var(--ease-out);
 }
 
-@keyframes bubble-in {
-  from {
-    opacity: 0;
-  }
+/* ---------- how to book ---------- */
+.book__img {
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: 50% 28%;
+  border-radius: var(--radius-lg);
+  margin-bottom: 28px;
+  background: var(--paper-alt);
 }
-
-/* ---------- how booking works ---------- */
-
-/* The compact cousin of the homepage's steps: the same type families (display
-   serif numerals in --ink-faint, display serif titles, ink-soft body), scaled
-   down to sit as a list beside or under the form. */
 .book__steps .eyebrow {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
-
 .steps {
   list-style: none;
   margin: 0;
   padding: 0;
   max-width: 460px;
 }
-
 .step {
   display: grid;
-  grid-template-columns: 48px 1fr;
-  gap: 16px;
-  padding: 22px 0;
+  grid-template-columns: 44px 1fr;
+  gap: 12px;
+  padding: 18px 0;
   border-top: 1px solid var(--hairline);
 }
-
 .step:first-child {
   border-top: 0;
 }
-
 .step__num {
-  font-family: var(--display);
-  font-size: clamp(2.2rem, 3vw, 2.6rem);
-  line-height: 0.9;
-  color: var(--ink-faint);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--accent);
 }
-
 .step__title {
-  font-family: var(--display);
-  font-size: clamp(1.2rem, 1.6vw, 1.35rem);
-  font-weight: 400;
-  line-height: 1.25;
-  margin: 2px 0 6px;
+  font-family: var(--body);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  margin: 2px 0 4px;
 }
-
 .step__body {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
   color: var(--ink-soft);
   margin: 0;
 }
 
-/* Keep "Continue on WhatsApp" on one line on the narrowest phones. */
 @media (max-width: 360px) {
   .book__go {
     font-size: 15px;

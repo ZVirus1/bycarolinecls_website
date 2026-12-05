@@ -14,6 +14,7 @@ export const ORIGIN = 'https://bycarolinecls.com'
 export const PAGES = [
   { key: 'home', path: '/', priority: '1.0', changefreq: 'weekly' },
   { key: 'portfolio', path: '/portfolio', priority: '0.9', changefreq: 'daily' },
+  { key: 'pricelist', path: '/pricelist', priority: '0.9', changefreq: 'monthly' },
   { key: 'about', path: '/about', priority: '0.7', changefreq: 'monthly' },
   { key: 'book', path: '/book', priority: '0.9', changefreq: 'monthly' },
 ]
@@ -38,44 +39,54 @@ export const SEO = {
     home: {
       title: 'Bridal Makeup Artist in Medan | Bycarolinecls',
       description:
-        'Bridal makeup by Caroline in Medan, Indonesia: weddings, engagements and prewedding. See recent work and check your date on WhatsApp.',
+        'Bridal makeup by Caroline in Medan, Indonesia: weddings, sangjit, holy matrimony and parties. See recent work, check the pricelist and book on WhatsApp.',
     },
     portfolio: {
       title: 'Bridal Makeup Portfolio, Medan | Bycarolinecls',
       description:
         'Recent bridal, wedding and prewedding makeup by Caroline in Medan, straight from Instagram. Tap any look to open the post.',
     },
+    pricelist: {
+      title: 'Pricelist 2026: Bridal & Party Makeup Medan | Bycarolinecls',
+      description:
+        'Wedding, engagement, sangjit, party and family makeup prices in Medan for 2026, in rupiah. Download the PDF pricelist and book on WhatsApp.',
+    },
     about: {
       title: 'About Caroline, Bridal Makeup Artist in Medan',
       description:
-        'Meet Caroline, a bridal makeup artist based in Medan, Indonesia. How she works, what she specialises in, and how to book a date.',
+        'Meet Caroline, a bridal makeup artist in Medan, certified in Bangkok, Australia and Indonesia. How she works and how to book your date.',
     },
     book: {
-      title: 'Contact and Bookings | Bycarolinecls, Medan',
+      title: 'Book Your Makeup | Bycarolinecls, Medan',
       description:
-        'Ask about prices, availability or a date you already have in mind. Send your details to Caroline on WhatsApp and get a reply within 24 hours.',
+        'Fill in the booking form and send it to Caroline on WhatsApp: your name, date, address and ready time. Reply within 24 hours.',
     },
   },
   id: {
     home: {
       title: 'MUA Medan | Bridal Makeup Artist - Bycarolinecls',
       description:
-        'Jasa makeup pengantin oleh Caroline di Medan: wedding, engagement, dan prewedding. Lihat karya terbaru dan tanyakan harga lewat WhatsApp.',
+        'Makeup pengantin oleh Caroline di Medan: wedding, sangjit, holy matrimony, dan pesta. Lihat hasil terbaru, cek pricelist, dan booking lewat WhatsApp.',
     },
     portfolio: {
       title: 'Portofolio Makeup Pengantin Medan | Bycarolinecls',
       description:
-        'Karya makeup pengantin, wedding, dan prewedding terbaru oleh Caroline di Medan, langsung dari Instagram. Ketuk foto untuk membuka postingannya.',
+        'Hasil makeup pengantin, wedding, dan sangjit terbaru oleh Caroline di Medan, langsung dari Instagram. Klik foto untuk membuka postingannya.',
+    },
+    pricelist: {
+      title: 'Pricelist MUA Medan 2026 | Bycarolinecls',
+      description:
+        'Harga makeup wedding, engagement, sangjit, pesta, dan keluarga di Medan tahun 2026. Download pricelist PDF dan booking lewat WhatsApp.',
     },
     about: {
       title: 'Tentang Caroline, MUA Pengantin di Medan',
       description:
-        'Kenali Caroline, makeup artist pengantin di Medan, Indonesia. Cara kerjanya, keahliannya, dan cara memesan tanggal Anda.',
+        'Kenalan sama Caroline, MUA pengantin di Medan, bersertifikat dari Bangkok, Australia, dan Indonesia. Cara kerjanya dan cara booking tanggalmu.',
     },
     book: {
-      title: 'Hubungi dan Pesan Jadwal | MUA Medan - Bycarolinecls',
+      title: 'Booking Makeup | MUA Medan - Bycarolinecls',
       description:
-        'Tanyakan harga, ketersediaan tanggal, atau rencana hari Anda. Kirim detail langsung ke Caroline lewat WhatsApp dan dibalas dalam 24 jam.',
+        'Isi form booking makeup dan kirim langsung ke Caroline lewat WhatsApp: nama, tanggal, alamat, dan jam ready. Dibalas dalam 24 jam.',
     },
   },
 }
@@ -99,8 +110,8 @@ export const canonicalFor = (locale, path) => `${ORIGIN}${localePath(locale, pat
  * City-level address only, by choice: Caroline travels to clients and there is
  * no public studio street address to publish. `areaServed` carries the local
  * signal instead, which is what a service-area business is supposed to use.
- * No `priceRange` - prices are quoted per date and never published, and
- * inventing a band would be a claim the site does not stand behind.
+ * Prices come from content/pricelist.js, the same numbers the pricelist page
+ * and the PDFs show. No telephone: the site offers WhatsApp, not calls.
  */
 export function jsonLd(locale, services) {
   const isID = locale === 'id'
@@ -114,7 +125,6 @@ export function jsonLd(locale, services) {
     url: canonicalFor(locale, '/'),
     image: ogImage(locale),
     logo: `${ORIGIN}/icon-512.png`,
-    telephone: '+62-895-3213-53193',
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Medan',
@@ -140,7 +150,9 @@ export function jsonLd(locale, services) {
       name: isID ? 'Layanan' : 'Services',
       itemListElement: services.map((s) => ({
         '@type': 'Offer',
-        itemOffered: { '@type': 'Service', name: s.description, serviceType: s.category },
+        price: s.price,
+        priceCurrency: 'IDR',
+        itemOffered: { '@type': 'Service', name: s.name, serviceType: s.category },
       })),
     },
   }

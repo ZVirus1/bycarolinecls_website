@@ -25,7 +25,7 @@
           <span class="visually-hidden">{{ t('locale.switch') }}</span>
         </router-link>
 
-        <router-link :to="lp('/book')" class="btn hdr__cta">{{ t('nav.contact') }}</router-link>
+        <router-link :to="lp('/book')" class="btn hdr__cta">{{ t('nav.cta') }}</router-link>
 
         <button
           ref="burger"
@@ -55,11 +55,18 @@
           </router-link>
         </li>
 
-        <li v-for="item in nav" :key="item.to" :class="{ 'hdr__nav-cta': item.cta }">
-          <!-- Desktop, pinned row only: the language link travels with the
-               Contact pill, so neither disappears on scroll. -->
+        <!-- The same five links as the footer, Book included. -->
+        <li v-for="item in nav" :key="item.to">
+          <router-link :to="lp(item.to)" @click="open = false">{{
+            t(`nav.${item.key}`)
+          }}</router-link>
+        </li>
+
+        <!-- The "Book now" pill. Desktop: pinned row only, once the bar (with
+             its own pill) has scrolled away, travelling with the language
+             link. Phones: a full pill at the foot of the menu. -->
+        <li class="hdr__nav-cta">
           <router-link
-            v-if="item.cta"
             :to="swap"
             class="hdr__pin-lang"
             :title="t('locale.switch')"
@@ -71,10 +78,11 @@
             <span class="visually-hidden">{{ t('locale.switch') }}</span>
           </router-link>
           <router-link
-            :to="lp(item.to)"
-            :tabindex="item.cta && !stuck && !open ? -1 : null"
+            :to="lp('/book')"
+            class="hdr__pill"
+            :tabindex="!stuck && !open ? -1 : null"
             @click="open = false"
-            >{{ t(`nav.${item.key}`) }}</router-link
+            >{{ t('nav.cta') }}</router-link
           >
         </li>
 
@@ -349,9 +357,9 @@ onBeforeUnmount(() => {
 .hdr__nav a {
   position: relative;
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   color: var(--ink-soft);
   padding-bottom: 4px;
   background: linear-gradient(currentColor 0 0) 50% 100% / 0 1px no-repeat;
@@ -385,7 +393,7 @@ onBeforeUnmount(() => {
   visibility: visible;
   transition: opacity var(--dur-2) var(--ease);
 }
-.hdr__nav-cta a {
+.hdr__nav-cta .hdr__pill {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
@@ -395,8 +403,8 @@ onBeforeUnmount(() => {
   color: var(--paper);
   font-size: 13px;
 }
-.hdr__nav-cta a:hover,
-.hdr__nav-cta a.router-link-exact-active {
+.hdr__nav-cta .hdr__pill:hover,
+.hdr__nav-cta .hdr__pill.router-link-exact-active {
   color: var(--paper);
   background: var(--ink-hover);
 }
@@ -625,7 +633,7 @@ onBeforeUnmount(() => {
     display: flex;
     transition: none;
   }
-  .hdr__nav-cta a {
+  .hdr__nav-cta .hdr__pill {
     font-family: var(--body);
     font-size: 16px;
     min-height: 48px;
@@ -634,10 +642,10 @@ onBeforeUnmount(() => {
     color: var(--paper);
     background: var(--ink);
   }
-  .hdr__nav-cta a.router-link-exact-active {
+  .hdr__nav-cta .hdr__pill.router-link-exact-active {
     color: var(--paper);
   }
-  .hdr__nav-cta a.router-link-exact-active::before {
+  .hdr__nav-cta .hdr__pill.router-link-exact-active::before {
     display: none;
   }
   .hdr__menu-social {

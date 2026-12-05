@@ -1,18 +1,18 @@
 <template>
   <FieldPopup
     :display="display"
-    placeholder="hh:mm am"
+    :placeholder="L.placeholder"
     icon="clock"
     panel-class="is-sized"
     editable
-    pick-label="Open the time picker"
+    :pick-label="L.open"
     :disabled="disabled"
     @commit="typed"
   >
     <template #default="{ close }">
       <div class="tp">
         <div class="tp__cols">
-          <div class="tp__col" role="listbox" aria-label="Hour">
+          <div class="tp__col" role="listbox" :aria-label="L.hour">
             <button
               v-for="h in hours"
               :key="h"
@@ -26,7 +26,7 @@
             </button>
           </div>
 
-          <div class="tp__col" role="listbox" aria-label="Minute">
+          <div class="tp__col" role="listbox" :aria-label="L.minute">
             <button
               v-for="m in minutes"
               :key="m"
@@ -54,8 +54,8 @@
         </div>
 
         <div class="tp__foot">
-          <button type="button" class="tp__link" @click="clear(close)">Clear</button>
-          <button type="button" class="tp__link tp__link--done" @click="close">Done</button>
+          <button type="button" class="tp__link" @click="clear(close)">{{ L.clear }}</button>
+          <button type="button" class="tp__link tp__link--done" @click="close">{{ L.done }}</button>
         </div>
       </div>
     </template>
@@ -72,7 +72,15 @@ const props = defineProps({
   /** Minute granularity. Bookings are never scheduled to the minute. */
   step: { type: Number, default: 5 },
   disabled: Boolean,
+  /** 'en' (default, what the admin uses) or 'id'. Optional and additive. */
+  locale: { type: String, default: 'en' },
 })
+
+const STRINGS = {
+  en: { placeholder: 'hh:mm am', open: 'Open the time picker', hour: 'Hour', minute: 'Minute', clear: 'Clear', done: 'Done' },
+  id: { placeholder: 'jj:mm am', open: 'Buka pilihan jam', hour: 'Jam', minute: 'Menit', clear: 'Hapus', done: 'Selesai' },
+}
+const L = computed(() => STRINGS[props.locale] ?? STRINGS.en)
 const emit = defineEmits(['update:modelValue'])
 
 const hours = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'))

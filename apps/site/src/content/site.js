@@ -39,10 +39,14 @@ export const heroImages = [
 ]
 
 /**
- * A portrait of Caroline for the About page, 4:5, e.g. '/about/caroline.webp'
- * in apps/site/public/. Leave null until there is one: the page then shows the
- * wordmark on a quiet panel instead. Never use a portfolio photo here - those
- * are clients, and beside "Hello, I'm Caroline" one would read as her.
+ * A portrait of Caroline for the About page, 4:5.
+ *
+ * TO ADD YOURS: save it as apps/site/public/about/caroline.webp (or .jpg),
+ * roughly 1200x1500, and change null to '/about/caroline.webp'.
+ *
+ * Until then the About page shows a framed "portrait coming soon" panel, set
+ * in her own brand type. Never a portfolio photo here: those are clients, and
+ * beside "About Caroline" one would read as her.
  */
 export const aboutImage = null
 
@@ -52,8 +56,10 @@ export const aboutImage = null
 export const business = {
   name: 'Bycarolinecls',
   artist: 'Caroline',
-  location: 'Medan, Indonesia',
-  email: 'hello@bycarolinecls.com',
+  location: 'Medan, North Sumatra, Indonesia',
+  city: 'Medan',
+  // No email and no phone line on the site, by choice: enquiries go to
+  // WhatsApp, Instagram or TikTok.
   domain: 'bycarolinecls.com',
 }
 
@@ -78,17 +84,18 @@ export const socials = [
   { label: 'WhatsApp', href: `https://wa.me/${whatsappNumber}`, icon: 'whatsapp' },
 ]
 
-// `cta: true` marks the item that gets button styling in the header and the
-// mobile menu, so the call to action lives in one list rather than being
-// hardcoded into the header twice.
+// The header and the footer both list these, in this order. The header adds
+// its own "Book now" pill on top; "Book" is still a plain link here so it sits
+// in the header row exactly as it does in the footer.
 //
 // Paths are the ENGLISH ones; the header runs each through lp() so the same
 // list serves both languages. `key` resolves to `nav.<key>` in the catalogue.
 export const nav = [
   { key: 'home', to: '/' },
   { key: 'portfolio', to: '/portfolio' },
+  { key: 'pricelist', to: '/pricelist' },
   { key: 'about', to: '/about' },
-  { key: 'contact', to: '/book', cta: true },
+  { key: 'book', to: '/book' },
 ]
 
 /**

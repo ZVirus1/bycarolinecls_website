@@ -59,8 +59,14 @@ function fakeFirestore(docs) {
       const { writes } = JSON.parse(init.body)
       for (const w of writes) {
         const path = w.update.name.split('/documents/')[1]
-        if (w.currentDocument?.exists && !store.has(path))
+        if (w.currentDocument?.exists === true && !store.has(path))
           return new Response('{}', { status: 404 })
+        if (w.currentDocument?.exists === false && store.has(path))
+          return new Response('{}', { status: 400 })
+        if (!w.updateMask) {
+          store.set(path, { ...w.update.fields }) // no mask: the whole document
+          continue
+        }
         const cur = store.get(path) || {}
         for (const f of w.updateMask.fieldPaths) cur[f] = w.update.fields[f]
         store.set(path, cur)
@@ -319,6 +325,57 @@ test('refused: wrong date, missing booking, bad or old signature, bad body', asy
     400,
   )
   assert.equal(fs.doc('appointments/appt1').hasInvoice, undefined)
+})
+
+test('no booking yet: a stand-alone invoice, as Generate Invoice makes with no event chosen', async () => {
+  const fs = fakeFirestore({
+    'appointments/appt1': booking(),
+    'settings/counters': { invoice_2026: 2 },
+  })
+  const r = await post(body({ appointmentId: undefined }), fs)
+  assert.equal(r.status, 200)
+  assert.equal(r.json.invoiceNumber, 'INV-2026-0003')
+  assert.equal(r.json.appointmentId, 'wa-draft-0001-abcd')
+  assert.equal(r.json.standalone, true)
+  const d = fs.doc('appointments/wa-draft-0001-abcd')
+  const want = invoiceRecord({
+    formData: { ...body().formData, appointmentDate: '2027-01-10' },
+    items: body().items.map((i) => ({ ...i, isPredefined: false })),
+    settled: false,
+    settledDate: '2026-12-06',
+    invoiceNumber: 'INV-2026-0003',
+  })
+  for (const [k, v] of Object.entries(want)) assert.deepEqual(d[k], v, k)
+  assert.equal(d.waRequestId, 'draft-0001-abcd')
+  assert.ok(d.createdAt && d.updatedAt)
+  assert.equal(d.source, undefined) // never looks like a TimeTree entry, so the sync leaves it
+  assert.equal(fs.doc('appointments/appt1').hasInvoice, undefined) // no booking touched
+  // The same request again finds it: one invoice, one number.
+  const again = await post(body({ appointmentId: undefined }), fs)
+  assert.equal(again.json.invoiceNumber, 'INV-2026-0003')
+  assert.equal(again.json.already, true)
+  assert.equal(fs.doc('settings/counters').invoice_2026, 3)
+})
+
+test('stand-alone: paid in one go is made settled; settling it later works on its id', async () => {
+  const fs = fakeFirestore({ 'settings/counters': {} })
+  const full = await post(
+    body({ action: 'settle', requestId: 'draft-0009-full', appointmentId: '' }),
+    fs,
+  )
+  assert.equal(fs.doc(`appointments/${full.json.appointmentId}`).settled, true)
+
+  const dp = await post(body({ appointmentId: undefined }), fs)
+  const id = dp.json.appointmentId
+  const settle = await post(
+    body({ action: 'settle', requestId: 'draft-0002-full', appointmentId: id }),
+    fs,
+  )
+  assert.equal(settle.json.action, 'settle')
+  assert.equal(settle.json.invoiceNumber, dp.json.invoiceNumber)
+  assert.equal(fs.doc(`appointments/${id}`).settled, true)
+  // Peek still needs an id.
+  assert.equal((await post({ action: 'peek', requestId: 'draft-0003-abcd', appointmentDate: '2027-01-10' }, fs)).status, 400) // prettier-ignore
 })
 
 test('not configured: 503, nothing read', async () => {

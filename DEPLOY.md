@@ -181,6 +181,27 @@ Public Calendar is genuinely public, so event titles would be on the open web, a
 only viable if bookings are titled generically ("Booked") rather than with
 client names.
 
+## Invoices from the WhatsApp assistant
+
+When Caroline sends the assistant's invoice draft (after tapping Received on a DP
+or the full payment), the assistant calls `POST /api/invoices`
+(`functions/api/invoices.js`). It does what Generate Invoice does: the next
+`INV-YYYY-NNNN` from `settings/counters` and the invoice fields on the booking's
+`appointments` record, in one transaction. It never changes the booking's name,
+date, time or title. The same request twice makes one invoice; a booking that
+already has one is refused.
+
+### Secrets to set (Cloudflare Pages > Settings > Variables, as encrypted secrets)
+
+| Name | What |
+| --- | --- |
+| `INVOICE_HMAC_SECRET` | 32+ random characters, the same value as `PORTAL_INVOICE_SECRET` on the assistant's server. Every request is signed with it and must be under 5 minutes old. |
+| `INVOICE_SA_JSON` | The JSON key of a service account made only for this (Google Cloud > IAM > Service accounts > "wa-invoices"), role **Cloud Datastore User** and nothing else. |
+| `FIREBASE_PROJECT_ID` | already set (`bycarolinecls-2144b`). |
+
+Without them the endpoint answers 503 and the assistant tells Caroline the
+invoice wasn't made (the WhatsApp message itself is never sent half-done).
+
 ## One-off import (no scheduling)
 
 

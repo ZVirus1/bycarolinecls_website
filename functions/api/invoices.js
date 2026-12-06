@@ -10,6 +10,11 @@
  *           writes), or one made already settled when paid in one go;
  *   peek:   the booking's invoice as saved (nothing written).
  *
+ * With no appointmentId (the booking isn't in the calendar yet), create and
+ * settle make a stand-alone invoice, as Generate Invoice does with no calendar
+ * event chosen, at appointments/wa-<requestId>; Caroline links it to the
+ * booking later from Invoices > Link to calendar event.
+ *
  * The PDF is not made here: it is the generator's own InvoicePreview, which the
  * assistant's server prints from /admin/print.
  *
@@ -67,7 +72,10 @@ export async function handle(request, env, fetchImpl = fetch) {
   const req = parsed.value
 
   const db = firestore(env.INVOICE_SA_JSON, env.FIREBASE_PROJECT_ID, fetchImpl)
-  const apptPath = `appointments/${req.appointmentId}`
+  // A stand-alone invoice gets an id made from the request, so a retry finds
+  // the one it already made instead of making a second.
+  const appointmentId = req.appointmentId ?? `wa-${req.requestId}`
+  const apptPath = `appointments/${appointmentId}`
   const counterPath = 'settings/counters'
   const year = (req.formData?.invoiceDate || '').slice(0, 4)
   const counterKey = `invoice_${year}`
@@ -86,6 +94,7 @@ export async function handle(request, env, fetchImpl = fetch) {
             ok: true,
             invoice: step.invoice,
             invoiceNumber: step.invoice?.invoiceNumber ?? null,
+            appointmentId,
             already: req.action !== 'peek',
           })
         return json({ error: step.error, invoiceNumber: step.invoiceNumber ?? null }, step.status)
@@ -105,15 +114,31 @@ export async function handle(request, env, fetchImpl = fetch) {
         step.fields.invoiceNumber = number
       }
       const fields = { ...step.fields, updatedAt: now }
-      writes.push({
-        update: { name: db.name(apptPath), fields: toFields(fields) },
-        updateMask: { fieldPaths: Object.keys(fields) },
-        currentDocument: { exists: true },
-      })
+      if (step.standalone) {
+        // As Generate Invoice's addDoc with no calendar event chosen.
+        fields.createdAt = now
+        writes.push({
+          update: { name: db.name(apptPath), fields: toFields(fields) },
+          currentDocument: { exists: false },
+        })
+      } else {
+        writes.push({
+          update: { name: db.name(apptPath), fields: toFields(fields) },
+          updateMask: { fieldPaths: Object.keys(fields) },
+          currentDocument: { exists: true },
+        })
+      }
       await db.commit(tx, writes)
-      console.log(`invoice ${step.kind} ${number} for ${req.appointmentId}`)
+      console.log(`invoice ${step.kind} ${number} for ${appointmentId}`)
       const invoice = shownInvoice({ ...appt, ...step.fields })
-      return json({ ok: true, invoiceNumber: number, action: step.kind, invoice })
+      return json({
+        ok: true,
+        invoiceNumber: number,
+        action: step.kind,
+        invoice,
+        appointmentId,
+        standalone: !!step.standalone,
+      })
     } catch (err) {
       await db.rollback(tx)
       // A transaction that lost a race comes back 409 (ABORTED): read again.

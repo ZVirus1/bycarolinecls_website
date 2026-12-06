@@ -35,8 +35,12 @@ export function parseRequest(body) {
   if (!['create', 'settle', 'peek'].includes(action)) return bad('action')
   const requestId = text(body.requestId, 80)
   if (!/^[A-Za-z0-9_-]{8,80}$/.test(requestId)) return bad('requestId')
-  const appointmentId = text(body.appointmentId, 200)
-  if (!/^[A-Za-z0-9_-]{1,200}$/.test(appointmentId)) return bad('appointmentId')
+  // No booking to put it on (the calendar entry isn't in yet): a stand-alone
+  // invoice, as Generate Invoice makes with no calendar event chosen. It is
+  // linked to the booking later from Invoices > Link to calendar event.
+  const appointmentId = text(body.appointmentId, 200) || null
+  if (appointmentId === null ? action === 'peek' : !/^[A-Za-z0-9_-]{1,200}$/.test(appointmentId))
+    return bad('appointmentId')
   const appointmentDate = text(body.appointmentDate, 10)
   if (!DATE.test(appointmentDate)) return bad('appointmentDate')
   const value = { action, requestId, appointmentId, appointmentDate }
@@ -104,6 +108,8 @@ export const shownInvoice = (appt) =>
  *   { kind: 'refuse', status, error, invoiceNumber? }
  */
 export function plan(req, appt) {
+  if (!appt && req.appointmentId === null)
+    return { kind: 'create', standalone: true, fields: createFields(req) }
   if (!appt) return { kind: 'refuse', status: 404, error: 'no_appointment' }
   if (appt.appointmentDate !== req.appointmentDate)
     return { kind: 'refuse', status: 409, error: 'date_mismatch' }
@@ -130,6 +136,12 @@ export function plan(req, appt) {
   }
   // As Generate Invoice does when a calendar booking is chosen: the whole record
   // onto that booking. Plus which request made it, so a retry makes no second one.
+  return { kind: 'create', fields: createFields(req) }
+}
+
+/** The record Generate Invoice saves, plus which request made it. */
+function createFields(req) {
+  const settle = req.action === 'settle'
   const fields = {
     ...invoiceRecord({
       formData: req.formData,
@@ -141,7 +153,7 @@ export function plan(req, appt) {
     waRequestId: req.requestId,
   }
   if (settle) fields.waSettleRequestId = req.requestId
-  return { kind: 'create', fields }
+  return fields
 }
 
 // ---- Firestore REST values ---------------------------------------------------

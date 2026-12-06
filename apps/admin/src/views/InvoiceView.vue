@@ -70,6 +70,7 @@ import {
   where,
 } from '../stores/firebase.js'
 import { nextInvoiceNumber, todayISO } from '../stores/invoices.js'
+import { invoiceRecord, servicesData, subtotalOf } from '../lib/invoiceRecord.js'
 import {
   buildInvoicePdfBlob,
   canSharePdf,
@@ -217,26 +218,13 @@ export default {
         if (viewer) showPdfBlob(viewer, pdfBlob, fileName)
 
         const invoiceData = {
-          invoiceNumber,
-          clientName: this.formData.name.trim(),
-          phone: this.formData.phone.trim(),
-          address: this.formData.address.trim(),
-          appointmentDate: this.formData.appointmentDate,
-          appointmentTime: this.formData.appointmentTime,
-          invoiceDate: this.formData.invoiceDate,
-          services: this.getServicesData(),
-          subtotal: this.calculateSubtotal(),
-          // `paid` is an AMOUNT, not a flag - the deposit, or the whole lot on
-          // an invoice settled on the spot. Whether it is settled is `settled`,
-          // which is the field the invoice list reads.
-          paid: this.settled ? this.calculateSubtotal() : this.calculateSubtotal() / 2,
-          balance: this.settled ? 0 : this.calculateSubtotal() / 2,
-          settled: this.settled,
-          settledDate: this.settledDate,
-          bank: this.formData.bank,
-          accountName: this.formData.accountName,
-          accountNo: this.formData.accountNo,
-          hasInvoice: true,
+          ...invoiceRecord({
+            formData: this.formData,
+            items: this.items,
+            settled: this.settled,
+            settledDate: this.settledDate,
+            invoiceNumber,
+          }),
           updatedAt: new Date(),
         }
 
@@ -331,29 +319,10 @@ export default {
     },
 
     getServicesData() {
-      const services = []
-      this.items.forEach((item) => {
-        if (item.description) {
-          services.push({
-            description: item.description,
-            quantity: item.quantity,
-            total: item.total,
-            numericTotal: Number(String(item.total).replace(/[^\d]/g, '')) || 0,
-          })
-        }
-      })
-      return services
+      return servicesData(this.items)
     },
     calculateSubtotal() {
-      let subtotal = 0
-      this.items.forEach((item) => {
-        if (item.description) {
-          const unit = Number(String(item.total).replace(/[^\d]/g, '')) || 0
-          const lineTotal = unit * item.quantity
-          subtotal += lineTotal
-        }
-      })
-      return subtotal
+      return subtotalOf(this.items)
     },
   },
 }

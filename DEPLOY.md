@@ -181,6 +181,32 @@ Public Calendar is genuinely public, so event titles would be on the open web, a
 only viable if bookings are titled generically ("Booked") rather than with
 client names.
 
+## Invoices from the WhatsApp assistant
+
+When Caroline taps Received on a DP or full payment in the assistant, it drafts the
+invoice for WhatsApp; when she sends that draft, the invoice is saved here exactly as
+Generate Invoice would save it. There is one copy of everything:
+
+- **What is saved:** `apps/admin/src/lib/invoiceRecord.js`, used by both Generate
+  Invoice and `POST /api/invoices` (`functions/api/invoices.js`: next `INV-YYYY-NNNN`
+  from `settings/counters` and the record on the chosen calendar booking, in one
+  transaction; settling writes what the invoice list's Lunas writes). The same request
+  twice makes one invoice; a booking that already has one is refused.
+- **The PDF:** the generator's own `InvoicePreview`, shown alone at `/admin/print`
+  (`print.html`, data in the URL fragment only, no sign-in, reads nothing) and printed
+  by a headless browser on the assistant's server.
+
+### Secrets to set (Cloudflare Pages > Settings > Variables, as encrypted secrets)
+
+| Name | What |
+| --- | --- |
+| `INVOICE_HMAC_SECRET` | 32+ random characters, the same value as `PORTAL_INVOICE_SECRET` on the assistant's server. Every request is signed with it and must be under 5 minutes old. |
+| `INVOICE_SA_JSON` | The JSON key of a service account made only for this (Google Cloud > IAM > Service accounts > "wa-invoices"), role **Cloud Datastore User** and nothing else. |
+| `FIREBASE_PROJECT_ID` | already set (`bycarolinecls-2144b`). |
+
+Without them the endpoint answers 503 and the assistant tells Caroline the
+invoice wasn't made (the WhatsApp message itself is never sent half-done).
+
 ## One-off import (no scheduling)
 
 

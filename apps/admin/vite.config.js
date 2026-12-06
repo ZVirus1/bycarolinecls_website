@@ -20,5 +20,12 @@ export default defineConfig({
   build: {
     outDir: '../../dist/admin',
     emptyOutDir: true,
+    // print.html: the invoice preview alone, for the assistant's PDF (src/print.js).
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        print: fileURLToPath(new URL('./print.html', import.meta.url)),
+      },
+    },
   },
 })

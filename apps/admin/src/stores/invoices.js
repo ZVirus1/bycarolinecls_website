@@ -13,6 +13,7 @@ import {
   orderBy,
   runTransaction,
 } from './firebase.js'
+import { settledPatch } from '../lib/invoiceRecord.js'
 
 /**
  * Invoices live in the `appointments` collection alongside the booking they
@@ -125,11 +126,10 @@ export async function setInvoiceSettled(id, settled, settledDate = todayISO()) {
   await setDoc(
     doc(db, 'appointments', id),
     {
-      settled,
       // Written either way. Unmarking leaves the date on the record so that
       // re-marking offers the one it had rather than silently moving it to
       // today, and nothing reads settledDate unless `settled` is true.
-      settledDate,
+      ...settledPatch(settled, settledDate),
       updatedAt: new Date(),
     },
     { merge: true },

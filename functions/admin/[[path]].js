@@ -14,6 +14,10 @@ export async function onRequest(context) {
   // Anything with a file extension is a real asset (JS, CSS, fonts, favicon).
   if (/\.[a-z0-9]+$/i.test(url.pathname)) return context.next()
 
+  // The invoice print page (print.html, which Pages serves at /admin/print):
+  // its own small page, not the admin shell.
+  if (url.pathname === '/admin/print' || url.pathname === '/admin/print/') return context.next()
+
   // Request the directory, not index.html: Pages normalises `/index.html` to
   // `/` with a 308, and that redirect would be returned instead of the page.
   const res = await context.next(new Request(new URL('/admin/', url), context.request))

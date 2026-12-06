@@ -1,23 +1,24 @@
 /**
- * POST /api/invoices - the WhatsApp assistant makes or settles an invoice.
+ * POST /api/invoices - the WhatsApp assistant makes, settles or looks up a
+ * booking's invoice, exactly as the admin's Generate Invoice / Lunas would.
  *
- * When Caroline sends the assistant's invoice draft (after she tapped Received
- * on a DP or the full payment), the assistant calls this endpoint. It does what
- * the admin's Generate Invoice does, in one Firestore transaction:
- *   create: takes the next INV-YYYY-NNNN from settings/counters and writes the
- *           invoice fields onto the booking (hasInvoice: true, Paid 50%);
- *   settle: marks the booking's invoice paid in full, or makes one already
- *           settled when the client paid everything in one go.
+ *   create: next INV-YYYY-NNNN from settings/counters (the year is the invoice
+ *           date's, as the generator's is today's) and the record from
+ *           lib/invoiceRecord.js - the one copy the generator also uses -
+ *           written onto the chosen calendar booking, in one transaction;
+ *   settle: the booking's invoice marked settled (what the invoice list's Lunas
+ *           writes), or one made already settled when paid in one go;
+ *   peek:   the booking's invoice as saved (nothing written).
+ *
+ * The PDF is not made here: it is the generator's own InvoicePreview, which the
+ * assistant's server prints from /admin/print.
  *
  * Safe by construction:
  * - Only the assistant can call it: every request is signed (HMAC-SHA256 over
  *   timestamp + body) with INVOICE_HMAC_SECRET and must be under 5 minutes old.
- * - It signs in to Firestore as its own service account (INVOICE_SA_JSON), not
- *   as a person, and writes only invoice fields - never the booking's name,
- *   date, time or title, which TimeTree owns.
+ * - It signs in to Firestore as its own service account (INVOICE_SA_JSON).
  * - The same request twice makes one invoice (requestId is stored and
- *   checked), and a booking that already has an invoice is never given a
- *   second one.
+ *   checked); a booking that already has an invoice never gets a second one.
  * - The booking's date must match the date the assistant expects, so a wrong
  *   link can't put an invoice on someone else's appointment.
  */
@@ -27,6 +28,7 @@ import {
   invoiceNumber,
   parseRequest,
   plan,
+  shownInvoice,
   toFields,
   verifySignature,
 } from '../_lib/invoice.js'
@@ -67,7 +69,7 @@ export async function handle(request, env, fetchImpl = fetch) {
   const db = firestore(env.INVOICE_SA_JSON, env.FIREBASE_PROJECT_ID, fetchImpl)
   const apptPath = `appointments/${req.appointmentId}`
   const counterPath = 'settings/counters'
-  const year = req.invoice.invoiceDate.slice(0, 4)
+  const year = (req.formData?.invoiceDate || '').slice(0, 4)
   const counterKey = `invoice_${year}`
 
   for (let attempt = 1; ; attempt++) {
@@ -80,7 +82,12 @@ export async function handle(request, env, fetchImpl = fetch) {
       if (step.kind === 'done' || step.kind === 'refuse') {
         await db.rollback(tx)
         if (step.kind === 'done')
-          return json({ ok: true, invoiceNumber: step.invoiceNumber, already: true })
+          return json({
+            ok: true,
+            invoice: step.invoice,
+            invoiceNumber: step.invoice?.invoiceNumber ?? null,
+            already: req.action !== 'peek',
+          })
         return json({ error: step.error, invoiceNumber: step.invoiceNumber ?? null }, step.status)
       }
 
@@ -105,7 +112,8 @@ export async function handle(request, env, fetchImpl = fetch) {
       })
       await db.commit(tx, writes)
       console.log(`invoice ${step.kind} ${number} for ${req.appointmentId}`)
-      return json({ ok: true, invoiceNumber: number, action: step.kind })
+      const invoice = shownInvoice({ ...appt, ...step.fields })
+      return json({ ok: true, invoiceNumber: number, action: step.kind, invoice })
     } catch (err) {
       await db.rollback(tx)
       // A transaction that lost a race comes back 409 (ABORTED): read again.

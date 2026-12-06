@@ -7,6 +7,12 @@ import assert from 'node:assert/strict'
 import { handle } from '../functions/api/invoices.js'
 import { _resetToken } from '../functions/_lib/firestore.js'
 import { fromFields, parseRequest, plan, sign, toFields } from '../functions/_lib/invoice.js'
+import {
+  invoiceRecord,
+  servicesData,
+  subtotalOf,
+  settledPatch,
+} from '../apps/admin/src/lib/invoiceRecord.js'
 
 const SECRET = 'x'.repeat(40)
 const PROJECT = 'demo-project'
@@ -88,15 +94,17 @@ function body(extra = {}) {
     requestId: 'draft-0001-abcd',
     appointmentId: 'appt1',
     appointmentDate: '2027-01-10',
-    invoice: {
-      invoiceDate: '2026-12-06',
-      services: [{ description: 'Makeup Party / Graduation', quantity: 1, unitPrice: 1_000_000 }],
+    formData: {
+      name: 'Sample Client',
       phone: '0812000000',
       address: 'Jl. Contoh 1, Medan',
+      invoiceDate: '2026-12-06',
+      appointmentTime: '07:00',
       bank: 'BCA',
       accountName: 'Demo',
       accountNo: '0000000000',
     },
+    items: [{ description: 'Makeup Party / Graduation', quantity: 1, total: '1.000.000' }],
     ...extra,
   }
 }
@@ -117,7 +125,86 @@ async function post(payload, fs, { secret = SECRET, ts = Math.floor(Date.now() /
 
 beforeEach(() => _resetToken())
 
-test('create: next number from the yearly counter, invoice fields only', async () => {
+// ---- the shared record: the portal's Generate Invoice saves exactly as before ----
+
+/** InvoiceView.vue's inline code before it moved to lib/invoiceRecord.js, frozen. */
+function legacyRecord(formData, items, settled, settledDate, invoiceNumber) {
+  const getServicesData = () => {
+    const services = []
+    items.forEach((item) => {
+      if (item.description) {
+        services.push({
+          description: item.description,
+          quantity: item.quantity,
+          total: item.total,
+          numericTotal: Number(String(item.total).replace(/[^\d]/g, '')) || 0,
+        })
+      }
+    })
+    return services
+  }
+  const calculateSubtotal = () => {
+    let subtotal = 0
+    items.forEach((item) => {
+      if (item.description) {
+        const unit = Number(String(item.total).replace(/[^\d]/g, '')) || 0
+        subtotal += unit * item.quantity
+      }
+    })
+    return subtotal
+  }
+  return {
+    invoiceNumber,
+    clientName: formData.name.trim(),
+    phone: formData.phone.trim(),
+    address: formData.address.trim(),
+    appointmentDate: formData.appointmentDate,
+    appointmentTime: formData.appointmentTime,
+    invoiceDate: formData.invoiceDate,
+    services: getServicesData(),
+    subtotal: calculateSubtotal(),
+    paid: settled ? calculateSubtotal() : calculateSubtotal() / 2,
+    balance: settled ? 0 : calculateSubtotal() / 2,
+    settled,
+    settledDate,
+    bank: formData.bank,
+    accountName: formData.accountName,
+    accountNo: formData.accountNo,
+    hasInvoice: true,
+  }
+}
+
+const FORMS = [
+  [{ name: ' Ana ', phone: ' 0812 ', address: ' Jl. A, Medan ', invoiceDate: '2026-12-06', appointmentDate: '2026-12-07', appointmentTime: '02:00', bank: 'BCA', accountName: 'X', accountNo: '1' },
+    [{ description: 'Makeup Party / Graduation', quantity: 1, total: '1.000.000' }]],
+  [{ name: 'B', phone: '', address: '', invoiceDate: '2026-12-06', appointmentDate: '2027-01-01', appointmentTime: '07:30', bank: '', accountName: '', accountNo: '' },
+    [{ description: 'Makeup Mom / Mature', quantity: 3, total: '1.333.333' }, { description: '', quantity: 1, total: '500.000' }, { description: 'Trial', quantity: 1, total: '' }]],
+  [{ name: 'C', phone: '1', address: 'x', invoiceDate: '2026-01-31', appointmentDate: '2026-02-01', appointmentTime: '', bank: 'BCA', accountName: 'Y', accountNo: '2' },
+    [{ description: 'Rp style', quantity: '2', total: 'Rp 1.500.000,-' }, { description: 'Free', quantity: 1, total: 0 }]],
+] // prettier-ignore
+
+test("shared record = the generator's old inline code, for every case", () => {
+  for (const [form, items] of FORMS)
+    for (const settled of [false, true]) {
+      const got = invoiceRecord({
+        formData: form,
+        items,
+        settled,
+        settledDate: '2026-12-06',
+        invoiceNumber: 'INV-2026-0001',
+      })
+      const want = legacyRecord(form, items, settled, '2026-12-06', 'INV-2026-0001')
+      assert.deepEqual(got, want)
+      assert.deepEqual(Object.keys(got), Object.keys(want)) // same order on the record
+      assert.deepEqual(servicesData(items), want.services)
+      assert.equal(subtotalOf(items), want.subtotal)
+    }
+  assert.deepEqual(settledPatch(true, '2026-12-06'), { settled: true, settledDate: '2026-12-06' })
+})
+
+// ---- the endpoint ------------------------------------------------------------
+
+test("create: next number, the generator's record on the booking", async () => {
   const fs = fakeFirestore({
     'appointments/appt1': booking(),
     'settings/counters': { invoice_2026: 6 },
@@ -126,24 +213,18 @@ test('create: next number from the yearly counter, invoice fields only', async (
   assert.equal(r.status, 200)
   assert.equal(r.json.invoiceNumber, 'INV-2026-0007')
   const d = fs.doc('appointments/appt1')
-  assert.equal(d.hasInvoice, true)
-  assert.equal(d.subtotal, 1_000_000)
-  assert.equal(d.paid, 500_000)
-  assert.equal(d.balance, 500_000)
-  assert.equal(d.settled, false)
-  assert.deepEqual(d.services, [
-    {
-      description: 'Makeup Party / Graduation',
-      quantity: 1,
-      total: '1.000.000',
-      numericTotal: 1_000_000,
-    },
-  ])
-  // TimeTree's fields untouched
-  assert.equal(d.clientName, 'From TimeTree')
-  assert.equal(d.appointmentTime, '07:00')
-  assert.equal(d.title, 'Party - client')
+  const want = invoiceRecord({
+    formData: { ...body().formData, appointmentDate: '2027-01-10' },
+    items: body().items.map((i) => ({ ...i, isPredefined: false })),
+    settled: false,
+    settledDate: '2026-12-06',
+    invoiceNumber: 'INV-2026-0007',
+  })
+  for (const [k, v] of Object.entries(want)) assert.deepEqual(d[k], v, k)
+  assert.equal(d.waRequestId, 'draft-0001-abcd')
+  assert.equal(d.title, 'Party - client') // fields outside the invoice untouched
   assert.equal(fs.doc('settings/counters').invoice_2026, 7)
+  assert.equal(r.json.invoice.subtotal, 1_000_000)
 })
 
 test('the same request twice makes one invoice', async () => {
@@ -168,24 +249,14 @@ test('a booking that already has an invoice never gets a second one', async () =
   assert.equal(fs.doc('settings/counters').invoice_2026, 9)
 })
 
-test('settle: existing invoice paid in full, number and subtotal kept', async () => {
+test("settle: what the list's Lunas writes, nothing else", async () => {
+  const before = booking({ hasInvoice: true, invoiceNumber: 'INV-2026-0003', subtotal: 1_000_000, paid: 500_000, balance: 500_000, settled: false }) // prettier-ignore
   const fs = fakeFirestore({
-    'appointments/appt1': booking({
-      hasInvoice: true,
-      invoiceNumber: 'INV-2026-0003',
-      subtotal: 1_000_000,
-      paid: 500_000,
-      balance: 500_000,
-      settled: false,
-    }),
+    'appointments/appt1': before,
     'settings/counters': { invoice_2026: 9 },
   })
   const r = await post(
-    body({
-      action: 'settle',
-      requestId: 'draft-0002-abcd',
-      invoice: { ...body().invoice, settledDate: '2027-01-09' },
-    }),
+    body({ action: 'settle', requestId: 'draft-0002-abcd', settledDate: '2027-01-09' }),
     fs,
   )
   assert.equal(r.status, 200)
@@ -193,12 +264,17 @@ test('settle: existing invoice paid in full, number and subtotal kept', async ()
   const d = fs.doc('appointments/appt1')
   assert.equal(d.settled, true)
   assert.equal(d.settledDate, '2027-01-09')
-  assert.equal(d.paid, 1_000_000)
-  assert.equal(d.balance, 0)
+  assert.equal(d.paid, 500_000) // as Lunas leaves it
+  assert.equal(d.clientName, before.clientName)
   assert.equal(fs.doc('settings/counters').invoice_2026, 9)
+  const again = await post(
+    body({ action: 'settle', requestId: 'draft-0002-abcd', settledDate: '2027-01-09' }),
+    fs,
+  )
+  assert.equal(again.json.already, true)
 })
 
-test('settle with no invoice yet: one made already settled (paid in one go)', async () => {
+test('settle with no invoice yet: made already settled (paid in one go)', async () => {
   const fs = fakeFirestore({
     'appointments/appt1': booking(),
     'settings/counters': { invoice_2026: 1 },
@@ -211,6 +287,23 @@ test('settle with no invoice yet: one made already settled (paid in one go)', as
   assert.equal(d.balance, 0)
 })
 
+test('peek: the saved invoice, nothing written', async () => {
+  const fs = fakeFirestore({
+    'appointments/appt1': booking({
+      hasInvoice: true,
+      invoiceNumber: 'INV-2026-0003',
+      subtotal: 5,
+    }),
+    'appointments/appt2': booking(),
+  })
+  const r = await post({ action: 'peek', requestId: 'draft-0003-abcd', appointmentId: 'appt1', appointmentDate: '2027-01-10' }, fs) // prettier-ignore
+  assert.equal(r.json.invoice.invoiceNumber, 'INV-2026-0003')
+  assert.equal(r.json.invoice.title, undefined)
+  const none = await post({ action: 'peek', requestId: 'draft-0003-abcd', appointmentId: 'appt2', appointmentDate: '2027-01-10' }, fs) // prettier-ignore
+  assert.equal(none.json.invoice, null)
+  assert.ok(!fs.calls.some((c) => c.url.endsWith(':commit')))
+})
+
 test('refused: wrong date, missing booking, bad or old signature, bad body', async () => {
   const fs = fakeFirestore({ 'appointments/appt1': booking(), 'settings/counters': {} })
   assert.equal(
@@ -220,9 +313,11 @@ test('refused: wrong date, missing booking, bad or old signature, bad body', asy
   assert.equal((await post(body({ appointmentId: 'nope' }), fs)).status, 404)
   assert.equal((await post(body(), fs, { secret: 'y'.repeat(40) })).status, 401)
   assert.equal((await post(body(), fs, { ts: Math.floor(Date.now() / 1000) - 600 })).status, 401)
-  const noLines = body()
-  noLines.invoice.services = []
-  assert.equal((await post(noLines, fs)).status, 400)
+  assert.equal((await post(body({ items: [] }), fs)).status, 400)
+  assert.equal(
+    (await post(body({ items: [{ description: 'x', quantity: 1, total: '0' }] }), fs)).status,
+    400,
+  )
   assert.equal(fs.doc('appointments/appt1').hasInvoice, undefined)
 })
 
@@ -244,15 +339,10 @@ test('a transaction that loses a race is read again', async () => {
   assert.equal(r.json.invoiceNumber, 'INV-2026-0003')
 })
 
-test('parseRequest works the subtotal out itself', () => {
-  const p = parseRequest({
-    ...body(),
-    invoice: {
-      ...body().invoice,
-      services: [{ description: 'Makeup Mom / Mature', quantity: 2, unitPrice: 1_300_000 }],
-    },
-  })
+test("parseRequest: the generator's inputs, the subtotal by the shared code", () => {
+  const p = parseRequest(
+    body({ items: [{ description: 'Makeup Mom / Mature', quantity: 2, total: '1.300.000' }] }),
+  )
   assert.equal(p.ok, true)
-  assert.equal(p.value.invoice.subtotal, 2_600_000)
   assert.equal(plan(p.value, booking()).fields.paid, 1_300_000)
 })

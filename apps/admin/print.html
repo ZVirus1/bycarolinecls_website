@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=794" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Invoice</title>
+    <!--
+      The invoice preview alone, for the WhatsApp assistant's server to print to
+      PDF (functions/api/invoices.js docs). It shows only the invoice data given
+      in its own URL fragment (never sent to any server), reads nothing from
+      Firebase and needs no sign-in. Same InvoicePreview component as the
+      generator, so there is one invoice layout.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      @font-face {
+        font-family: 'Roxborough CF';
+        src: url('/admin/fonts/RoxboroughCF.ttf') format('truetype');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      /* The globals App.vue keeps for the invoice preview ("relied on by the
+         invoice preview"), as written there. */
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --paper-w: 794px;
+        --paper-h: 1123px;
+        --ink: #1d1d1d;
+        --rule: #c6c6c6;
+        --rule-strong: #aaaaaa;
+        --field-border: #ddd8c6;
+      }
+      @page {
+        size: 794px 1123px;
+        margin: 0;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f5f5ef;
+        color: #1d1d1d;
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          'Helvetica Neue',
+          Arial,
+          'Noto Sans',
+          sans-serif;
+        line-height: 1.35;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      /* The page at 100%, as the generator captures it: no zoom, frame or shadow. */
+      .paper-wrap {
+        box-shadow: none !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: none !important;
+      }
+      .preview-controls {
+        display: none !important;
+      }
+      .paper-box {
+        width: 794px !important;
+        height: 1123px !important;
+        overflow: hidden !important;
+      }
+      #paper {
+        transform: none !important;
+        transition: none !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="print"></div>
+    <script type="module" src="/src/print.js"></script>
+  </body>
+</html>

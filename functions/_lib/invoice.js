@@ -1,25 +1,22 @@
 /**
- * Invoices made from the WhatsApp assistant, as the admin's own Generate
- * Invoice makes them (apps/admin/src/views/InvoiceView.vue): the same fields,
- * written onto the booking's `appointments` record with hasInvoice: true, and
- * the number taken from the same yearly counter (settings/counters).
+ * Invoices made from the WhatsApp assistant, exactly as the admin's own
+ * Generate Invoice makes them: the record comes from lib/invoiceRecord.js (the
+ * one copy both use), written onto the chosen calendar booking with the next
+ * number from settings/counters; settling writes what the invoice list's Lunas
+ * writes. The PDF is the generator's own InvoicePreview, printed from
+ * /admin/print by the assistant's server.
  *
  * Pure functions here; functions/api/invoices.js does the I/O. Nothing in this
  * file knows a secret.
- *
- * What it never touches: clientName, appointmentDate, appointmentTime, title,
- * or anything else TimeTree owns. The booking stays as the sync wrote it.
  */
 
-export const MAX_SERVICES = 12
-export const MAX_TEXT = 200
+import { invoiceRecord, settledPatch, subtotalOf } from '../../apps/admin/src/lib/invoiceRecord.js'
 
-/** "1.000.000" - how the admin form stores a line's `total`. */
-export const idr = (n) => Math.round(n).toLocaleString('id-ID')
-
+export const MAX_ITEMS = 12
 const DATE = /^\d{4}-\d{2}-\d{2}$/
+const TIME = /^\d{2}:\d{2}$/
 
-function text(v, max = MAX_TEXT) {
+function text(v, max = 200) {
   return String(v ?? '')
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .trim()
@@ -27,62 +24,59 @@ function text(v, max = MAX_TEXT) {
 }
 
 /**
- * Checks the request body. Returns { ok: true, value } or { ok: false, error }.
- * Amounts come in as whole rupiah per unit; the subtotal is worked out here,
- * the same way the admin form works it out.
+ * Checks the request. The assistant sends the generator's own inputs (formData,
+ * items, settled, settledDate), so what is saved comes from lib/invoiceRecord.js
+ * exactly as the admin's Generate Invoice saves it.
+ * Returns { ok: true, value } or { ok: false, error }.
  */
 export function parseRequest(body) {
   if (!body || typeof body !== 'object') return bad('body')
   const action = body.action
-  if (action !== 'create' && action !== 'settle') return bad('action')
+  if (!['create', 'settle', 'peek'].includes(action)) return bad('action')
   const requestId = text(body.requestId, 80)
   if (!/^[A-Za-z0-9_-]{8,80}$/.test(requestId)) return bad('requestId')
   const appointmentId = text(body.appointmentId, 200)
   if (!/^[A-Za-z0-9_-]{1,200}$/.test(appointmentId)) return bad('appointmentId')
   const appointmentDate = text(body.appointmentDate, 10)
   if (!DATE.test(appointmentDate)) return bad('appointmentDate')
+  const value = { action, requestId, appointmentId, appointmentDate }
+  if (action === 'peek') return { ok: true, value }
 
-  const inv = body.invoice
-  if (!inv || typeof inv !== 'object') return bad('invoice')
-  if (!DATE.test(String(inv.invoiceDate || ''))) return bad('invoiceDate')
-  const settledDate = inv.settledDate ? String(inv.settledDate) : String(inv.invoiceDate)
-  if (!DATE.test(settledDate)) return bad('settledDate')
-  if (!Array.isArray(inv.services) || !inv.services.length || inv.services.length > MAX_SERVICES)
-    return bad('services')
-  const services = []
-  for (const s of inv.services) {
-    const description = text(s?.description)
-    const quantity = Number(s?.quantity)
-    const unit = Number(s?.unitPrice)
-    if (!description) return bad('services.description')
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50)
-      return bad('services.quantity')
-    if (!Number.isInteger(unit) || unit < 0 || unit > 1_000_000_000)
-      return bad('services.unitPrice')
-    services.push({ description, quantity, total: idr(unit), numericTotal: unit })
+  const f = body.formData
+  if (!f || typeof f !== 'object') return bad('formData')
+  const formData = {
+    name: text(f.name, 120),
+    phone: text(f.phone, 40),
+    address: text(f.address, 300),
+    invoiceDate: text(f.invoiceDate, 10),
+    appointmentDate,
+    appointmentTime: text(f.appointmentTime, 5),
+    bank: text(f.bank, 40),
+    accountName: text(f.accountName, 80),
+    accountNo: text(f.accountNo, 40),
   }
-  const subtotal = services.reduce((sum, s) => sum + s.numericTotal * s.quantity, 0)
-  if (subtotal <= 0) return bad('subtotal')
-
+  if (!formData.name) return bad('name')
+  if (!DATE.test(formData.invoiceDate)) return bad('invoiceDate')
+  if (formData.appointmentTime && !TIME.test(formData.appointmentTime))
+    return bad('appointmentTime')
+  if (!Array.isArray(body.items) || !body.items.length || body.items.length > MAX_ITEMS)
+    return bad('items')
+  const items = []
+  for (const it of body.items) {
+    const description = text(it?.description)
+    const quantity = Number(it?.quantity)
+    const total = text(it?.total, 20)
+    if (!description) return bad('items.description')
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) return bad('items.quantity')
+    if (!/^[\d.]{1,15}$/.test(total)) return bad('items.total')
+    items.push({ description, quantity, total, isPredefined: false })
+  }
+  if (subtotalOf(items) <= 0) return bad('subtotal')
+  const settledDate = text(body.settledDate, 10) || formData.invoiceDate
+  if (!DATE.test(settledDate)) return bad('settledDate')
   return {
     ok: true,
-    value: {
-      action,
-      requestId,
-      appointmentId,
-      appointmentDate,
-      invoice: {
-        invoiceDate: String(inv.invoiceDate),
-        settledDate,
-        services,
-        subtotal,
-        phone: text(inv.phone, 40),
-        address: text(inv.address, 300),
-        bank: text(inv.bank, 40),
-        accountName: text(inv.accountName, 80),
-        accountNo: text(inv.accountNo, 40).replace(/[^\d -]/g, ''),
-      },
-    },
+    value: { ...value, formData, items, settled: action === 'settle', settledDate },
   }
 }
 
@@ -92,23 +86,35 @@ function bad(field) {
 
 export const invoiceNumber = (year, seq) => `INV-${year}-${String(seq).padStart(4, '0')}`
 
+/** The invoice fields a record holds (for peek and the assistant's settled PDF). */
+const SHOWN = [
+  'invoiceNumber', 'clientName', 'phone', 'address', 'appointmentDate', 'appointmentTime',
+  'invoiceDate', 'services', 'subtotal', 'paid', 'balance', 'settled', 'settledDate', 'bank',
+  'accountName', 'accountNo',
+] // prettier-ignore
+
+export const shownInvoice = (appt) =>
+  Object.fromEntries(SHOWN.filter((k) => appt[k] !== undefined).map((k) => [k, appt[k]]))
+
 /**
  * What to do with this booking, given what it holds now.
- *   { kind: 'create', fields }       - new invoice; the caller adds invoiceNumber
- *   { kind: 'settle', fields }       - existing invoice marked paid in full
- *   { kind: 'done', invoiceNumber }  - this same request already went through
+ *   { kind: 'create', fields }  - new invoice (the caller adds invoiceNumber)
+ *   { kind: 'settle', fields }  - its invoice marked settled, as the list's Lunas does
+ *   { kind: 'done', invoice }   - nothing to write (peek, or this request already went through)
  *   { kind: 'refuse', status, error, invoiceNumber? }
  */
 export function plan(req, appt) {
   if (!appt) return { kind: 'refuse', status: 404, error: 'no_appointment' }
   if (appt.appointmentDate !== req.appointmentDate)
     return { kind: 'refuse', status: 409, error: 'date_mismatch' }
+  if (req.action === 'peek')
+    return { kind: 'done', invoice: appt.hasInvoice ? shownInvoice(appt) : null }
 
   const settle = req.action === 'settle'
   if (appt.hasInvoice) {
     const mine = appt.waRequestId === req.requestId || appt.waSettleRequestId === req.requestId
     if (mine && (!settle || appt.settled === true))
-      return { kind: 'done', invoiceNumber: appt.invoiceNumber || null }
+      return { kind: 'done', invoice: shownInvoice(appt) }
     if (!settle)
       return {
         kind: 'refuse',
@@ -116,42 +122,24 @@ export function plan(req, appt) {
         error: 'has_invoice',
         invoiceNumber: appt.invoiceNumber || null,
       }
-    // Paid in full: the invoice it already has, moved on. The subtotal is the
-    // one on the record, so a settled invoice never disagrees with its deposit.
-    const subtotal = Number(appt.subtotal) || req.invoice.subtotal
     return {
       kind: 'settle',
       invoiceNumber: appt.invoiceNumber || null,
-      fields: {
-        settled: true,
-        settledDate: req.invoice.settledDate,
-        paid: subtotal,
-        balance: 0,
-        waSettleRequestId: req.requestId,
-      },
+      fields: { ...settledPatch(true, req.settledDate), waSettleRequestId: req.requestId },
     }
   }
-
-  const inv = req.invoice
+  // As Generate Invoice does when a calendar booking is chosen: the whole record
+  // onto that booking. Plus which request made it, so a retry makes no second one.
   const fields = {
-    hasInvoice: true,
-    invoiceDate: inv.invoiceDate,
-    services: inv.services,
-    subtotal: inv.subtotal,
-    // `paid` is an AMOUNT (the deposit, or everything when settled), as in
-    // the admin's own invoices; `settled` is the flag the invoice list reads.
-    paid: settle ? inv.subtotal : inv.subtotal / 2,
-    balance: settle ? 0 : inv.subtotal / 2,
-    settled: settle,
-    settledDate: inv.settledDate,
-    bank: inv.bank,
-    accountName: inv.accountName,
-    accountNo: inv.accountNo,
+    ...invoiceRecord({
+      formData: req.formData,
+      items: req.items,
+      settled: settle,
+      settledDate: req.settledDate,
+      invoiceNumber: null,
+    }),
     waRequestId: req.requestId,
-    invoiceSource: 'wa-assistant',
   }
-  if (inv.phone) fields.phone = inv.phone
-  if (inv.address) fields.address = inv.address
   if (settle) fields.waSettleRequestId = req.requestId
   return { kind: 'create', fields }
 }

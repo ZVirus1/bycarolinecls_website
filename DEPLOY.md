@@ -183,13 +183,18 @@ client names.
 
 ## Invoices from the WhatsApp assistant
 
-When Caroline sends the assistant's invoice draft (after tapping Received on a DP
-or the full payment), the assistant calls `POST /api/invoices`
-(`functions/api/invoices.js`). It does what Generate Invoice does: the next
-`INV-YYYY-NNNN` from `settings/counters` and the invoice fields on the booking's
-`appointments` record, in one transaction. It never changes the booking's name,
-date, time or title. The same request twice makes one invoice; a booking that
-already has one is refused.
+When Caroline taps Received on a DP or full payment in the assistant, it drafts the
+invoice for WhatsApp; when she sends that draft, the invoice is saved here exactly as
+Generate Invoice would save it. There is one copy of everything:
+
+- **What is saved:** `apps/admin/src/lib/invoiceRecord.js`, used by both Generate
+  Invoice and `POST /api/invoices` (`functions/api/invoices.js`: next `INV-YYYY-NNNN`
+  from `settings/counters` and the record on the chosen calendar booking, in one
+  transaction; settling writes what the invoice list's Lunas writes). The same request
+  twice makes one invoice; a booking that already has one is refused.
+- **The PDF:** the generator's own `InvoicePreview`, shown alone at `/admin/print`
+  (`print.html`, data in the URL fragment only, no sign-in, reads nothing) and printed
+  by a headless browser on the assistant's server.
 
 ### Secrets to set (Cloudflare Pages > Settings > Variables, as encrypted secrets)
 

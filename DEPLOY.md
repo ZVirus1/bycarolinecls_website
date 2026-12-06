@@ -191,7 +191,10 @@ Generate Invoice would save it. There is one copy of everything:
   Invoice and `POST /api/invoices` (`functions/api/invoices.js`: next `INV-YYYY-NNNN`
   from `settings/counters` and the record on the chosen calendar booking, in one
   transaction; settling writes what the invoice list's Lunas writes). The same request
-  twice makes one invoice; a booking that already has one is refused.
+  twice makes one invoice; a booking that already has one is refused. With no booking in
+  the calendar yet, the invoice is saved stand-alone at `appointments/wa-<requestId>`
+  (as Generate Invoice does with no calendar event chosen; created only if absent) and
+  linked later from Invoices > Link to calendar event.
 - **The PDF:** the generator's own `InvoicePreview`, shown alone at `/admin/print`
   (`print.html`, data in the URL fragment only, no sign-in, reads nothing) and printed
   by a headless browser on the assistant's server.
